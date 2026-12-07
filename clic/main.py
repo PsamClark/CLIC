@@ -288,7 +288,7 @@ def batching(size, b_size, rng):
     Returns:
         list: List of numpy arrays or ranges, each representing a batch of indices.
     """
-    all_n = range(size)
+    all_n = np.arange(size)
     if b_size is None:
         return [all_n]
     elif b_size >= size:
