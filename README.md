@@ -1,11 +1,10 @@
 CLIC - Common Line Implied Clustering
-Donovan Webb & Yuriy Chaban
+Donovan Webb, Sam Clark & Yuriy Chaban
 
-Clustering procedure based off of 3D heterogeneity of particle
-projections based off of the common line theorem.
+ CLIC is a pipeline for clustering and classifying particle projections from heterogeneous mixtures of macromolecular complexes.
 
 Inputs: Extracted particles.
-Outputs: (Hopefully) Homogeneous clusters of particles. Can also
+Outputs: Homogeneous clusters of particles. Can also
 inspect dendrograms from each batch to see progressive grouping of
 particles. If using Relion output star file can be used to perform 3D
 reconstruction.
