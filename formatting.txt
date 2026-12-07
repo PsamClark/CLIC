@@ -1,0 +1,2394 @@
+unformatted: File would be reformatted
+   --> clic/analysis/metrics.py:24:1
+    |
+23  | """
+24  +
+25  | from itertools import permutations
+--------------------------------------------------------------------------------
+53  |     if cc_vals.shape[0] < cc_vals.shape[1]:
+    -         cc_vals=cc_vals.T
+    -     perms = permutations(np.arange(len(cc_vals)),cc_vals.shape[1])
+54  +         cc_vals = cc_vals.T
+55  +     perms = permutations(np.arange(len(cc_vals)), cc_vals.shape[1])
+56  |     stored_count = 0
+57  |     for pp in perms:
+    -         count = sum(cc_vals[pp[i],i] for i in range(len(pp)))
+58  +         count = sum(cc_vals[pp[i], i] for i in range(len(pp)))
+59  |         stored_count = max(stored_count, count)
+60  |
+61  |     correct = stored_count / float(total) * 100
+    -     correct = max(correct, 100/classes)
+62  +     correct = max(correct, 100 / classes)
+63  |     return correct
+64  |
+65  |
+    - def optimize_clustering(clic_exp: str, dir = None) -> pd.DataFrame:
+66  + def optimize_clustering(clic_exp: str, dir=None) -> pd.DataFrame:
+67  |     """
+--------------------------------------------------------------------------------
+84  |         return None
+    -    
+85  +
+86  |     aligned_matrix = align_batches(data)
+87  |     all_classes = make_line(aligned_matrix)
+88  |
+89  |     with open(f"{mpath}/particle_ids.txt", "r") as f:
+    -         ids = [line.split('/')[-1][:4] for line in f]
+    -     ids = ids[:len(all_classes)]
+    -
+90  +         ids = [line.split("/")[-1][:4] for line in f]
+91  +     ids = ids[: len(all_classes)]
+92  |
+--------------------------------------------------------------------------------
+99  |
+    - def score_clustering(exp_id: str | int, dir = None) -> float:
+100 + def score_clustering(exp_id: str | int, dir=None) -> float:
+101 |     """
+--------------------------------------------------------------------------------
+109 |     """
+    -     return cluster_accuracy(optimize_clustering(f"exp_{exp_id}",dir = dir))
+110 +     return cluster_accuracy(optimize_clustering(f"exp_{exp_id}", dir=dir))
+111 |
+112 |
+    - def plot_clustering(exp_id: str | int, dir = None) -> sns.heatmap:
+113 + def plot_clustering(exp_id: str | int, dir=None) -> sns.heatmap:
+114 |     """
+--------------------------------------------------------------------------------
+123 |     return sns.heatmap(
+    -         optimize_clustering(exp_id,dir = dir),
+    -         annot=True,
+    -         fmt="d",
+    -         cbar=False
+124 +         optimize_clustering(exp_id, dir=dir), annot=True, fmt="d", cbar=False
+125 |     )
+126 |
+127 +
+128 | def get_stats(group_lines: np.ndarray) -> tuple[float, float]:
+--------------------------------------------------------------------------------
+148 |
+    -     print('mean: ', mean)
+    -     print('std: ', std)
+149 +     print("mean: ", mean)
+150 +     print("std: ", std)
+151 |     return mean, std
+--------------------------------------------------------------------------------
+171 |
+    - def get_discrete_lines(lines: np.ndarray, th_lines: list[tuple[int, float]],
+    -                        r: float, theta: float) -> np.ndarray:
+172 + def get_discrete_lines(
+173 +     lines: np.ndarray, th_lines: list[tuple[int, float]], r: float, theta: float
+174 + ) -> np.ndarray:
+175 |     """
+    |
+
+unformatted: File would be reformatted
+   --> clic/analysis/pca_recon.py:41:33
+    |
+40  | def save_image_figure(
+    -     image: NDArray[np.floating],
+    -     title: str,
+    -     filename: str,
+    -     cmap: str = "gray"
+41  +     image: NDArray[np.floating], title: str, filename: str, cmap: str = "gray"
+42  | ) -> None:
+--------------------------------------------------------------------------------
+52  |     plt.imshow(image, cmap)
+    -     plt.axis('off')
+    -     plt.savefig(filename, bbox_inches='tight')
+53  +     plt.axis("off")
+54  +     plt.savefig(filename, bbox_inches="tight")
+55  |
+--------------------------------------------------------------------------------
+68  |
+    -     plt.figure('Components')
+69  +     plt.figure("Components")
+70  |     for i in range(1, comps.shape[0]):
+--------------------------------------------------------------------------------
+74  |         plt.yticks([])
+    -     plt.savefig('components.png', bbox_inches='tight')
+75  +     plt.savefig("components.png", bbox_inches="tight")
+76  |
+77  |
+    - def recon_sino(
+    -     im: NDArray[np.floating],
+    -     mapper: Any,
+    -     config: Any
+    - ) -> None:
+78  + def recon_sino(im: NDArray[np.floating], mapper: Any, config: Any) -> None:
+79  |     """Reconstruct an image from its sinogram using a dimensionality reduction model.
+--------------------------------------------------------------------------------
+94  |     """
+    -     theta: NDArray[np.floating] = np.linspace(0., 360., config.nlines, endpoint=False)
+95  +     theta: NDArray[np.floating] = np.linspace(0.0, 360.0, config.nlines, endpoint=False)
+96  |     sino: NDArray[np.floating] = im
+--------------------------------------------------------------------------------
+107 |
+    -     im_recon_fbp = iradon(sino_recon.T, theta=theta, filter_name='ramp')
+108 +     im_recon_fbp = iradon(sino_recon.T, theta=theta, filter_name="ramp")
+109 |     reconstruction_sart = iradon_sart(sino_recon.T, theta=theta)
+110 |     reconstruction_sart2 = iradon_sart(
+    -         sino_recon.T, theta=theta, image=reconstruction_sart)
+111 +         sino_recon.T, theta=theta, image=reconstruction_sart
+112 +     )
+113 |     reconstruction_sart3 = iradon_sart(
+    -         sino_recon.T, theta=theta, image=reconstruction_sart2)
+114 +         sino_recon.T, theta=theta, image=reconstruction_sart2
+115 +     )
+116 |
+117 |     # Save outputs
+    -     save_image_figure(
+    -         sino,
+    -         "original",
+    -         f'snr{config.snr}_sino.png'
+    -     )
+118 +     save_image_figure(sino, "original", f"snr{config.snr}_sino.png")
+119 |     save_image_figure(
+120 |         sino_recon,
+121 |         "recon",
+    -         f'snr{config.snr}_model{config.model}_comp{config.num_comps}_recon_sino.png'
+122 +         f"snr{config.snr}_model{config.model}_comp{config.num_comps}_recon_sino.png",
+123 |     )
+124 |     save_image_figure(
+125 |         im_recon_fbp,
+126 |         "recon fbp image",
+    -         f'snr{config.snr}_model{config.model}_comp{config.num_comps}_recon_fbp.png'
+127 +         f"snr{config.snr}_model{config.model}_comp{config.num_comps}_recon_fbp.png",
+128 |     )
+129 +     save_image_figure(reconstruction_sart, "recon sart1 image", "recon_sart1.png")
+130 |     save_image_figure(
+    -         reconstruction_sart,
+    -         "recon sart1 image",
+    -         'recon_sart1.png'
+    -     )
+    -     save_image_figure(
+131 |         reconstruction_sart3,
+132 |         "recon sart3 image",
+    -         f'snr{config.snr}_model{config.model}_comp{config.num_comps}_recon_sart3.png'
+133 +         f"snr{config.snr}_model{config.model}_comp{config.num_comps}_recon_sart3.png",
+134 |     )
+    -
+    -
+    -
+    |
+
+unformatted: File would be reformatted
+  --> clic/analysis/tally_scores.py:5:17
+   |
+4  |
+   - def IQR(column): 
+5  + def IQR(column):
+6  |     q25, q75 = column.quantile([0.25, 0.75])
+   -     return q75-q25
+7  +     return q75 - q25
+8  +
+9  |
+   - def statistics(dataframe:pd.DataFrame,targets:list[str]):
+10 + def statistics(dataframe: pd.DataFrame, targets: list[str]):
+11 |
+   -     datastats = dataframe.groupby(targets)["accuracy"].agg(["mean","median","count","std",IQR])
+12 +     datastats = dataframe.groupby(targets)["accuracy"].agg(
+13 +         ["mean", "median", "count", "std", IQR]
+14 +     )
+15 |
+--------------------------------------------------------------------------------
+19 |     for i in datastats.index:
+   -         m,_, c, s, _ = datastats.loc[i]
+   -         ci95_hi.append(m + 1.645*s/np.sqrt(c))
+   -         ci95_lo.append(m - 1.645*s/np.sqrt(c))
+20 +         m, _, c, s, _ = datastats.loc[i]
+21 +         ci95_hi.append(m + 1.645 * s / np.sqrt(c))
+22 +         ci95_lo.append(m - 1.645 * s / np.sqrt(c))
+23 |
+   -     datastats['ci95_hi'] = ci95_hi
+   -     datastats['ci95_lo'] = ci95_lo
+24 +     datastats["ci95_hi"] = ci95_hi
+25 +     datastats["ci95_lo"] = ci95_lo
+26 |
+27 |     datastats = datastats.reset_index()
+28 |
+   -     return datastats
+29 +     return datastats
+   |
+
+unformatted: File would be reformatted
+   --> clic/engine/clustering.py:24:1
+    |
+23  | """
+24  +
+25  | import collections
+--------------------------------------------------------------------------------
+54  |     # Put each line in an initial cluster
+    -     cluster_dict = {i: lines[per_sino*i:per_sino*(i+1)] for i in range(num)}
+55  +     cluster_dict = {i: lines[per_sino * i : per_sino * (i + 1)] for i in range(num)}
+56  |     return cluster_dict
+--------------------------------------------------------------------------------
+75  |         center = (bins[:-1] + bins[1:]) / 2
+    -         plt.bar(center, hist, align='center', width=width)
+76  +         plt.bar(center, hist, align="center", width=width)
+77  |
+--------------------------------------------------------------------------------
+91  |
+    -     if len_cl >= n*120:  # For speed up and save mem.
+    -         rand_selection = np.random.randint(0, len_cl, n*120)
+92  +     if len_cl >= n * 120:  # For speed up and save mem.
+93  +         rand_selection = np.random.randint(0, len_cl, n * 120)
+94  |         cl = cl[rand_selection]
+--------------------------------------------------------------------------------
+115 |
+    -     dists = (1/(1+paired_dists))**30
+116 +     dists = (1 / (1 + paired_dists)) ** 30
+117 |
+--------------------------------------------------------------------------------
+129 |     plt.figure(176)
+    -     plt.title(f'{np.shape(cl_x)}')
+130 +     plt.title(f"{np.shape(cl_x)}")
+131 |     paired_dists = eucl_dist(cl_x, cl_x)
+    -     plt.hist(paired_dists.ravel(), bins='auto')
+132 +     plt.hist(paired_dists.ravel(), bins="auto")
+133 |     plt.show()
+134 |
+135 |
+136 | def find_scoretable(cluster_dict, cluster_labels):
+    -
+137 |     """
+--------------------------------------------------------------------------------
+167 | @cuda.jit
+    - def find_sctbl_cuda(a,b, d):
+168 + def find_sctbl_cuda(a, b, d):
+169 |     """
+--------------------------------------------------------------------------------
+189 |                 dist = 0
+    -                 for x,l in enumerate(l1):
+    -                     dist += (l - l2[x])**2
+190 +                 for x, l in enumerate(l1):
+191 +                     dist += (l - l2[x]) ** 2
+192 |                 dist = math.sqrt(dist)
+193 |
+    -                 if b.ndim>1:
+    -                     b[i,j,iter1,iter2] = dist
+    -                 tot_score += 1/dist
+194 +                 if b.ndim > 1:
+195 +                     b[i, j, iter1, iter2] = dist
+196 +                 tot_score += 1 / dist
+197 |         a[i, j] = tot_score
+--------------------------------------------------------------------------------
+221 |     scoretable = np.delete(scoretable, x, 0)
+    -     scoretable = np.delete(scoretable, y-1, 0)
+222 +     scoretable = np.delete(scoretable, y - 1, 0)
+223 |     scoretable = np.delete(scoretable, x, 1)
+    -     scoretable = np.delete(scoretable, y-1, 1)
+224 +     scoretable = np.delete(scoretable, y - 1, 1)
+225 |     scoretable_e = np.zeros((num_clusters, num_clusters))
+--------------------------------------------------------------------------------
+298 |     a, b = pointsab  # ind of score table max
+    -     p0, p1 = pointsp # cl labels for merging groups
+299 +     p0, p1 = pointsp  # cl labels for merging groups
+300 |     cl_x = cluster_dict[p0]
+--------------------------------------------------------------------------------
+322 |     scoretable = np.delete(scoretable, x, 0)
+    -     scoretable = np.delete(scoretable, y-1, 0)
+323 +     scoretable = np.delete(scoretable, y - 1, 0)
+324 |     scoretable = np.delete(scoretable, x, 1)
+    -     scoretable = np.delete(scoretable, y-1, 1)
+325 +     scoretable = np.delete(scoretable, y - 1, 1)
+326 |     return scoretable
+--------------------------------------------------------------------------------
+342 |     """
+    -     
+343 +
+344 |     score = np.max(scoretable)
+--------------------------------------------------------------------------------
+348 |         b = b[0]
+    -
+349 |
+--------------------------------------------------------------------------------
+354 |     cluster_labels = update_clusterlabels(cluster_labels, p0, p1)
+    -     scoretable = update_scores_quick(
+    -         cluster_dict, (a, b), paired,
+    -         scoretable
+    -         )
+355 +     scoretable = update_scores_quick(cluster_dict, (a, b), paired, scoretable)
+356 |
+357 |     # update cluster dict
+    -     new_group = np.concatenate((cluster_dict[p0],
+    -                                 cluster_dict[p1]))
+358 +     new_group = np.concatenate((cluster_dict[p0], cluster_dict[p1]))
+359 |     cluster_dict[p0] = new_group
+360 |
+    -
+    -
+361 |     # Dendrogram update
+    -     z.append([z_corr[p0], z_corr[p1], 1/score, 0])
+362 +     z.append([z_corr[p0], z_corr[p1], 1 / score, 0])
+363 |     z_corr[p0] = np.max(z_corr) + 1
+364 |
+    -     return cluster_dict, scoretable, cluster_labels, paired, z, z_corr, 1/score
+365 +     return cluster_dict, scoretable, cluster_labels, paired, z, z_corr, 1 / score
+366 |
+--------------------------------------------------------------------------------
+417 |     merge_size = min(count1, count2)
+    -     if merge_size > 0.1*config.num:
+418 +     if merge_size > 0.1 * config.num:
+419 |         large_merges.append([c1, c2, count1, count2, z_score])
+--------------------------------------------------------------------------------
+432 |
+433 +
+434 | def center_sctble(scoretable):
+--------------------------------------------------------------------------------
+445 |     mean = np.mean(scoretable)
+    -     scoretable = scoretable/mean
+446 +     scoretable = scoretable / mean
+447 |     return scoretable
+448 |
+    - def clustering_unknown(lines: np.ndarray,config:Config, centroids: bool = True):
+    -     
+449 +
+450 + def clustering_unknown(lines: np.ndarray, config: Config, centroids: bool = True):
+451 +
+452 |     if config.cluster_method == "optics":
+    -         model = OPTICS(min_cluster_size=int(0.05*config.num))
+453 +         model = OPTICS(min_cluster_size=int(0.05 * config.num))
+454 |
+455 |     elif config.cluster_method == "hdbscan":
+    -         model = HDBSCAN(copy=True, min_cluster_size=int(0.05*config.num))
+456 +         model = HDBSCAN(copy=True, min_cluster_size=int(0.05 * config.num))
+457 |
+458 |     if centroids:
+459 |         sinos = np.reshape(
+    -             np.ascontiguousarray(lines),
+    -             (config.num, config.lines, config.comps))
+    -         sinos = np.mean(sinos,axis=1)
+460 +             np.ascontiguousarray(lines), (config.num, config.lines, config.comps)
+461 +         )
+462 +         sinos = np.mean(sinos, axis=1)
+463 |         model.fit(sinos)
+--------------------------------------------------------------------------------
+467 |         model.fit(lines)
+    -         line_clusters=np.reshape(np.ascontiguousarray(model.labels_),
+    -                                  (config.num, config.lines))
+468 +         line_clusters = np.reshape(
+469 +             np.ascontiguousarray(model.labels_), (config.num, config.lines)
+470 +         )
+471 |         clusters = stats.mode(line_clusters, axis=1).mode
+--------------------------------------------------------------------------------
+475 |
+    - def get_centroids(line_data: np.ndarray,nlines:int) -> np.ndarray:
+476 +
+477 + def get_centroids(line_data: np.ndarray, nlines: int) -> np.ndarray:
+478 |     sinodata = np.reshape(
+    -                 np.ascontiguousarray(line_data),
+    -                 (int(line_data.shape[0]/nlines), nlines, line_data.shape[-1]))
+    -     
+    -     return np.mean(sinodata,axis=1)
+479 +         np.ascontiguousarray(line_data),
+480 +         (int(line_data.shape[0] / nlines), nlines, line_data.shape[-1]),
+481 +     )
+482 +
+483 +     return np.mean(sinodata, axis=1)
+484 |
+--------------------------------------------------------------------------------
+500 |     if config.clusters is None:
+501 +         return clustering_unknown(lines, config, centroids=False)
+502 |
+    -         return clustering_unknown(lines, config,centroids=False)
+    -     
+503 |     cl_labels = list(range(config.num))
+504 |     cl_dict = initial_dict(lines, config.num)
+505 |     if config.gpu:
+    -         print('smae')
+506 +         print("smae")
+507 |         print(lines.shape)
+508 |         sinos = np.reshape(
+    -             np.ascontiguousarray(lines),
+    -             (config.num, config.lines, config.comps[-1]))
+509 +             np.ascontiguousarray(lines), (config.num, config.lines, config.comps[-1])
+510 +         )
+511 |         scoretable = np.zeros((config.num, config.num), dtype=np.float32)
+512 |         disttable = np.array([])
+    -         
+513 +
+514 |         save_dists = False
+515 |
+516 |         if save_dists:
+517 +             disttable = np.zeros(
+518 +                 (config.num, config.num, sinos.shape[1], sinos.shape[1]),
+519 +                 dtype=np.float32,
+520 +             )
+521 |
+    -             disttable = np.zeros((config.num, config.num, sinos.shape[1],sinos.shape[1]), dtype=np.float32)
+    -
+522 |         # data to device
+523 |         d_sinos = cuda.to_device(sinos)
+524 |         d_scoretable = cuda.to_device(scoretable)
+525 |         d_disttable = cuda.to_device(disttable)
+    -         
+526 +
+527 |         # Set up enough threads for kernel
+--------------------------------------------------------------------------------
+531 |         blockspergrid = (blockspergrid_x, blockspergrid_y)
+    -         find_sctbl_cuda[blockspergrid, threadsperblock](d_scoretable, d_disttable, d_sinos)
+532 +         find_sctbl_cuda[blockspergrid, threadsperblock](
+533 +             d_scoretable, d_disttable, d_sinos
+534 +         )
+535 |         scoretable = d_scoretable.copy_to_host()
+--------------------------------------------------------------------------------
+541 |     if disttable is not None:
+    -         np.save(f"{clic_dir}/disttable.npy",disttable)
+542 +         np.save(f"{clic_dir}/disttable.npy", disttable)
+543 |     # Normalize scoretable
+--------------------------------------------------------------------------------
+550 |     z_score_list = []  # tags for star file
+    -     table = np.ndarray((config.num, config.num -1), dtype=object)
+    -
+551 +     table = np.ndarray((config.num, config.num - 1), dtype=object)
+552 |
+553 |     for i in range(config.num - 1):
+    -         cl_dict, scoretable, cl_labels, paired, z, z_corr, z_score = update_cl(cl_dict, scoretable,
+    -                                                                       cl_labels, z, z_corr)
+554 +         cl_dict, scoretable, cl_labels, paired, z, z_corr, z_score = update_cl(
+555 +             cl_dict, scoretable, cl_labels, z, z_corr
+556 +         )
+557 |         all_paired.append(paired)
+--------------------------------------------------------------------------------
+562 |             cl, clusters, count, large_merges = print_clusters(
+    -                 clusters, count, [], paired, config, z_score)
+563 +                 clusters, count, [], paired, config, z_score
+564 +             )
+565 |         else:
+566 |             cl, clusters, count, large_merges = print_clusters(
+    -                 clusters, count, large_merges, paired, config, z_score)
+567 +                 clusters, count, large_merges, paired, config, z_score
+568 +             )
+569 +
+570 +         z_score_list.append(f"{z_score}")
+571 |
+    -         z_score_list.append(f'{z_score}')
+    -         
+572 |         tags, table = update_data(tags, cl, table, i)
+--------------------------------------------------------------------------------
+577 |
+    -
+578 |     if config.clusters is not None:
+--------------------------------------------------------------------------------
+585 |                 print("Cannot exclude anomalies, Look at clustering of dendrogram")
+    -                 auto_cl = fcluster(z, t=num_clusters, criterion='maxclust') - 1
+586 +                 auto_cl = fcluster(z, t=num_clusters, criterion="maxclust") - 1
+587 |                 current_cl = num_clusters
+--------------------------------------------------------------------------------
+592 |                 t = 0.95 * t
+    -             auto_cl = fcluster(z, t=t, criterion='distance') - 1
+593 +             auto_cl = fcluster(z, t=t, criterion="distance") - 1
+594 |             cl_freq = collections.Counter(auto_cl)
+    -             current_cl = sum(1 if cl_freq[cl] > int(0.05*config.num) else 0 for cl in cl_freq)
+595 +             current_cl = sum(
+596 +                 1 if cl_freq[cl] > int(0.05 * config.num) else 0 for cl in cl_freq
+597 +             )
+598 |             runs += 1
+599 |
+    -         return auto_cl,current_cl
+    -     
+600 +         return auto_cl, current_cl
+601 +
+602 |
+--------------------------------------------------------------------------------
+616 |     perm = permutations(range(num_clusters))
+    -     assert(len(gt) == len(exp))
+617 +     assert len(gt) == len(exp)
+618 |     scores = []
+619 |     for p in perm:
+620 |         score = 0
+621 |         score_no_class = 0
+    -         for i,_ in enumerate(gt):
+622 +         for i, _ in enumerate(gt):
+623 |             unshift_c = gt[i]
+--------------------------------------------------------------------------------
+629 |         scores.append(score)
+    -     return (max(scores)/len(gt), score_no_class/len(gt))
+630 +     return (max(scores) / len(gt), score_no_class / len(gt))
+631 |
+    |
+
+unformatted: File would be reformatted
+   --> clic/engine/dim_red.py:21:1
+    |
+20  | """
+21  +
+22  | import joblib
+--------------------------------------------------------------------------------
+56  |
+    - def fitmodel(sinos: np.ndarray, model_choice: str, num_comps: list[int],
+    -              nn: int, min_dist: float, batch_dir:str, save_model:bool
+    -              ) -> np.ndarray:
+57  + def fitmodel(
+58  +     sinos: np.ndarray,
+59  +     model_choice: str,
+60  +     num_comps: list[int],
+61  +     nn: int,
+62  +     min_dist: float,
+63  +     batch_dir: str,
+64  +     save_model: bool,
+65  + ) -> np.ndarray:
+66  |     """
+--------------------------------------------------------------------------------
+81  |     # LINEAR
+    -     if model_choice == 'PCA_skip':
+82  +     if model_choice == "PCA_skip":
+83  |         model = [PCA(n_components=num_comps[0] + 1)]
+    -     elif 'PCA' in model_choice:
+84  +     elif "PCA" in model_choice:
+85  |         print("hello")
+86  |         model = [PCA(n_components=num_comps[0])]
+87  |
+88  |     # MANIFOLDS
+    -     elif model_choice == 'ISOMAP':
+89  +     elif model_choice == "ISOMAP":
+90  |         model = [Isomap(n_components=num_comps[0])]
+    -     elif model_choice == 'LLE':
+91  +     elif model_choice == "LLE":
+92  |         model = [LLE(n_components=num_comps[0], n_neighbors=5)]
+    -     elif model_choice == 'MDS':
+93  +     elif model_choice == "MDS":
+94  |         model = [MDS(n_components=num_comps[0])]
+    -     elif model_choice == 'TSNE':
+95  +     elif model_choice == "TSNE":
+96  |         model = [TSNE(n_components=num_comps[0])]
+97  |
+    -     if 'UMAP' in model_choice:
+    -        if 'PCA' in model_choice:
+    -            print("I'm here")
+    -            model.append(UMAP(n_neighbors=nn, 
+    -                                  min_dist=min_dist, 
+    -                                  n_components=num_comps[1],random_state=42))
+    -            
+    -        else:
+    -            model = [UMAP(n_neighbors=nn, 
+    -                                  min_dist=min_dist, 
+    -                                  n_components=num_comps[0],random_state=42)]
+    -     elif model_choice == 'TRIMAP':
+98  +     if "UMAP" in model_choice:
+99  +         if "PCA" in model_choice:
+100 +             print("I'm here")
+101 +             model.append(
+102 +                 UMAP(
+103 +                     n_neighbors=nn,
+104 +                     min_dist=min_dist,
+105 +                     n_components=num_comps[1],
+106 +                     random_state=42,
+107 +                 )
+108 +             )
+109 +
+110 +         else:
+111 +             model = [
+112 +                 UMAP(
+113 +                     n_neighbors=nn,
+114 +                     min_dist=min_dist,
+115 +                     n_components=num_comps[0],
+116 +                     random_state=42,
+117 +                 )
+118 +             ]
+119 +     elif model_choice == "TRIMAP":
+120 |         model = [TRIMAP(n_iters=1000)]
+121 |     print(model)
+122 |     lines = split_sinos(sinos)
+123 |
+    -     for i,mod in enumerate(model):
+124 +     for i, mod in enumerate(model):
+125 |         if model_choice == "TSNE":
+126 |             lines = mod.fit_transform(lines)
+127 |             mod_fit = None
+    -             
+128 +
+129 |         else:
+130 |             mod_fit = mod.fit(lines)
+131 |             lines = mod.transform(lines)
+132 |
+    -
+    -         if model_choice == 'PCA_skip':
+133 +         if model_choice == "PCA_skip":
+134 |             lines = lines[:, 1:]
+--------------------------------------------------------------------------------
+141 |
+    - def save_models(lines, mod_fit, model,i: int,  batch_dir) -> None:
+142 + def save_models(lines, mod_fit, model, i: int, batch_dir) -> None:
+143 |
+    -     np.save(f"{batch_dir}/mod_fit{i}.npy",mod_fit)
+    -     np.save(f"{batch_dir}/cents_reddim{i}.npy",
+    -                         lines)
+144 +     np.save(f"{batch_dir}/mod_fit{i}.npy", mod_fit)
+145 +     np.save(f"{batch_dir}/cents_reddim{i}.npy", lines)
+146 |
+    -     joblib.dump(model,f"{batch_dir}/dimred{i}.mod")
+147 +     joblib.dump(model, f"{batch_dir}/dimred{i}.mod")
+    |
+
+unformatted: File would be reformatted
+  --> clic/inout/classes_star.py:27:1
+   |
+26 | """
+27 +
+28 | import argparse
+--------------------------------------------------------------------------------
+34 |
+   - def new_star(class_n, members, relstar, tbl ):
+35 + def new_star(class_n, members, relstar, tbl):
+36 |     """
+--------------------------------------------------------------------------------
+47 |     """
+   -     blck = relstar.find_block('particles')
+   -     lp = blck.find_loop_item('_rlnimagename').loop
+48 +     blck = relstar.find_block("particles")
+49 +     lp = blck.find_loop_item("_rlnimagename").loop
+50 |     tgs = lp.tags
+   -     lp = blck.init_loop('', tgs)
+51 +     lp = blck.init_loop("", tgs)
+52 |     for m in members:
+53 |         lp.add_row(tbl[m])
+54 |
+   -     relstar.write_file(f'particles_CLIC_{class_n}.star')
+55 +     relstar.write_file(f"particles_CLIC_{class_n}.star")
+56 +
+57 |
+   - if __name__ == '__main__':
+58 + if __name__ == "__main__":
+59 |     parser = argparse.ArgumentParser()
+60 |
+   -     t = ''' CLIC star file '''
+61 +     t = """ CLIC star file """
+62 |     parser.add_argument("-i", "--clic_input", help=t, required=True, type=str)
+   -     t = ''' Relion star file '''
+63 +     t = """ Relion star file """
+64 |     parser.add_argument("-r", "--relion_input", help=t, required=True, type=str)
+   -     t = ''' z score to cut at '''
+   -     parser.add_argument("-c", "--cut", help="level to cut at", required=True, type=float)
+65 +     t = """ z score to cut at """
+66 +     parser.add_argument(
+67 +         "-c", "--cut", help="level to cut at", required=True, type=float
+68 +     )
+69 |
+--------------------------------------------------------------------------------
+74 |     z_cut = args.cut
+   -
+75 |
+   -     classes,im_names,vals = cut(clic_file, z_cut)
+76 +     classes, im_names, vals = cut(clic_file, z_cut)
+77 |     # dict of classes and members (rln index)
+   -     cl_dict = {i : [] for i in set(classes)}
+   -
+78 +     cl_dict = {i: [] for i in set(classes)}
+79 |
+80 |     relion_star = gemmi.cif.read_file(relion_file)
+   -     relion_block = relion_star.find_block('particles')
+   -     all_parts = list(relion_block.find_values('_rlnimagename'))[0:]
+   -
+81 +     relion_block = relion_star.find_block("particles")
+82 +     all_parts = list(relion_block.find_values("_rlnimagename"))[0:]
+83 |
+   -     for x,im in enumerate(im_names):
+84 +     for x, im in enumerate(im_names):
+85 |         im_class = classes[x]
+--------------------------------------------------------------------------------
+90 |
+   -     block = relion_star.find_block('particles')
+   -     loop = block.find_loop_item('_rlnimagename').loop
+91 +     block = relion_star.find_block("particles")
+92 +     loop = block.find_loop_item("_rlnimagename").loop
+93 |     tags = loop.tags
+   |
+
+unformatted: File would be reformatted
+   --> clic/inout/sinogram_input.py:55:28
+    |
+54  |     """
+    -     with mrcfile.mmap(path,'r') as f:
+55  +     with mrcfile.mmap(path, "r") as f:
+56  |         image = f.data
+--------------------------------------------------------------------------------
+69  |     """
+    -     return np.array([x if np.std(x)==0 else (x - np.mean(x)) / np.std(x) for x in images])
+70  +     return np.array(
+71  +         [x if np.std(x) == 0 else (x - np.mean(x)) / np.std(x) for x in images]
+72  +     )
+73  |
+--------------------------------------------------------------------------------
+103 |     direction = random.uniform(0, 2 * np.pi)
+    -     mat = np.float32([[1, 0, shift * np.cos(direction)],
+    -                     [0, 1, shift * np.sin(direction)]])
+104 +     mat = np.float32(
+105 +         [[1, 0, shift * np.cos(direction)], [0, 1, shift * np.sin(direction)]]
+106 +     )
+107 |     return cv2.warpAffine(image, mat, image.shape)
+--------------------------------------------------------------------------------
+139 |     mask = dist <= radius
+    -     mask = mask.reshape(1,mask.shape[0], mask.shape[1]).repeat(n, 0)
+140 +     mask = mask.reshape(1, mask.shape[0], mask.shape[1]).repeat(n, 0)
+141 |     return image * mask
+--------------------------------------------------------------------------------
+146 |     image, theta, circle = args
+    -     
+147 +
+148 |     return radon(
+    -     image,
+    -     theta=theta,
+    -     circle=circle,
+149 +         image,
+150 +         theta=theta,
+151 +         circle=circle,
+152 |     ).T
+153 |
+154 +
+155 | def make_sinogram(images: np.ndarray, nlines: int = 120) -> np.ndarray:
+--------------------------------------------------------------------------------
+169 |
+    -     theta = np.linspace(0., 360., nlines, endpoint=False)
+170 +     theta = np.linspace(0.0, 360.0, nlines, endpoint=False)
+171 |
+--------------------------------------------------------------------------------
+177 |
+178 +
+179 | def find_im_size(path: str) -> int:
+--------------------------------------------------------------------------------
+188 |     """
+    -     im = load_mrc(path + '0.mrc')
+189 +     im = load_mrc(path + "0.mrc")
+190 |     return im.shape[0]
+--------------------------------------------------------------------------------
+204 |
+    - def populate_ctf_params(part_locs: pd.DataFrame, optics: pd.DataFrame) -> dict:
+205 |
+    -     ctf_params = [{
+    -
+    -                             'defocusu': part_locs.loc[i,"rlnDefocusU"],
+    -                             'defocusv': part_locs.loc[i,'rlnDefocusV'],
+    -                             'defocus_angle': part_locs.loc[i,'rlnDefocusAngle'],
+    -                             'pixel_size': optics['rlnImagePixelSize'][0],
+    -                             'voltage': optics['rlnVoltage'][0],
+    -                             'spherical_abberation': optics['rlnSphericalAberration'][0],
+    -                             'amplitude_contrast': optics['rlnAmplitudeContrast'][0]
+206 + def populate_ctf_params(part_locs: pd.DataFrame, optics: pd.DataFrame) -> dict:
+207 |
+    -     } for i in range(len(part_locs))]
+208 +     ctf_params = [
+209 +         {
+210 +             "defocusu": part_locs.loc[i, "rlnDefocusU"],
+211 +             "defocusv": part_locs.loc[i, "rlnDefocusV"],
+212 +             "defocus_angle": part_locs.loc[i, "rlnDefocusAngle"],
+213 +             "pixel_size": optics["rlnImagePixelSize"][0],
+214 +             "voltage": optics["rlnVoltage"][0],
+215 +             "spherical_abberation": optics["rlnSphericalAberration"][0],
+216 +             "amplitude_contrast": optics["rlnAmplitudeContrast"][0],
+217 +         }
+218 +         for i in range(len(part_locs))
+219 +     ]
+220 |
+221 |     return ctf_params
+222 |
+    - def preprocess(images: np.ndarray, config: Any,ds_size, 
+    -                part_locs: pd.DataFrame | None= None, optics: pd.DataFrame | None = None, 
+    -                 rng = None) -> tuple[np.ndarray, np.ndarray]:
+    -     
+223 +
+224 + def preprocess(
+225 +     images: np.ndarray,
+226 +     config: Any,
+227 +     ds_size,
+228 +     part_locs: pd.DataFrame | None = None,
+229 +     optics: pd.DataFrame | None = None,
+230 +     rng=None,
+231 + ) -> tuple[np.ndarray, np.ndarray]:
+232 |     """
+--------------------------------------------------------------------------------
+248 |         images = np.array([add_noise(x, rng, config.snr) for x in images])
+    -     
+249 +
+250 |     ctf_params = None
+251 |
+252 |     if config.apply_ctf_correction:
+    -
+253 |         ctf_params = populate_ctf_params(part_locs, optics)
+254 |
+255 |     images, _ = filter_image(
+    -         images, 
+    -         low=config.lowpass, high=config.highpass,
+256 +         images,
+257 +         low=config.lowpass,
+258 +         high=config.highpass,
+259 |         pixel_size=config.pixel_size,
+260 |         ctf_params=ctf_params,
+261 |         method=config.filter_method,
+    -         )
+    -     
+262 +     )
+263 +
+264 |     if config.tightmask:
+265 |         mask = np.array([tightmask(x) for x in images])
+266 |         images *= mask
+    -         del mask   
+267 +         del mask
+268 |     if config.centre_particles:
+269 +         images = recentre_image(images, part_locs, optics)
+270 |
+    -       images = recentre_image(images, part_locs,optics)
+    -
+271 |     images = downscale(images, ds_size)
+--------------------------------------------------------------------------------
+280 |
+    - def preprocess_multi(images: np.ndarray, config: Any,ds_size, 
+    -                part_locs: pd.DataFrame | None= None, optics: pd.DataFrame | None = None, 
+    -                 rng = None) -> tuple[np.ndarray, np.ndarray]:
+    -     
+281 +
+282 + def preprocess_multi(
+283 +     images: np.ndarray,
+284 +     config: Any,
+285 +     ds_size,
+286 +     part_locs: pd.DataFrame | None = None,
+287 +     optics: pd.DataFrame | None = None,
+288 +     rng=None,
+289 + ) -> tuple[np.ndarray, np.ndarray]:
+290 |     """
+--------------------------------------------------------------------------------
+303 |         images = add_noise(images, rng, config.snr)
+    -     
+304 +
+305 |     ctf_params = None
+--------------------------------------------------------------------------------
+310 |     if config.apply_ctf_correction:
+    -
+311 |         ctf_params = populate_ctf_params(part_locs, optics)
+312 |
+313 |     images, _ = filter_image(
+    -         images, 
+    -         low=config.lowpass, high=config.highpass,
+314 +         images,
+315 +         low=config.lowpass,
+316 +         high=config.highpass,
+317 |         pixel_size=config.pixel_size,
+318 |         ctf_params=ctf_params,
+319 |         method=config.filter_method,
+    -         )
+    -     
+320 +     )
+321 +
+322 |     if config.tightmask is not None:
+    -         mask = tightmask(images,config.tightmask)
+    -         images = images*mask
+    -         del mask   
+323 +         mask = tightmask(images, config.tightmask)
+324 +         images = images * mask
+325 +         del mask
+326 |     if config.centre_particles:
+327 +         images = recentre_image(images, part_locs, optics)
+328 |
+    -       images = recentre_image(images, part_locs, optics)
+    -
+    -
+329 |     images = downscale(images, ds_size)
+--------------------------------------------------------------------------------
+334 |
+    - def multi_mrcs(dset_path: str, 
+    -                ntot: int, 
+    -                rng: np.random.RandomState) -> int:
+335 +
+336 + def multi_mrcs(dset_path: str, ntot: int, rng: np.random.RandomState) -> int:
+337 |     """
+--------------------------------------------------------------------------------
+346 |
+    -     if 'mrc' in dset_path.suffix:
+347 +     if "mrc" in dset_path.suffix:
+348 |         files = glob(str(dset_path))
+    -         
+349 |
+    -     elif 'txt' in dset_path.suffix:
+    -         with open(dset_path,"r") as dpaths:
+    -             files = [
+    -                 i.strip('\n') for  i in dpaths if 'mrc' in Path(i).suffix]
+    -         
+350 +     elif "txt" in dset_path.suffix:
+351 +         with open(dset_path, "r") as dpaths:
+352 +             files = [i.strip("\n") for i in dpaths if "mrc" in Path(i).suffix]
+353 +
+354 |     if len(files) == 0:
+--------------------------------------------------------------------------------
+359 |     else:
+    -
+360 |         files = random.sample(files, ntot)
+361 |
+    -     for f,file in  enumerate(files):
+    -
+    -         with mrcfile.mmap(file,'r') as mfile:
+    -             
+    -             if mfile.data.ndim==3: 
+362 +     for f, file in enumerate(files):
+363 +         with mrcfile.mmap(file, "r") as mfile:
+364 +             if mfile.data.ndim == 3:
+365 |                 if mfile.data.shape[0] > nsub:
+    -                     choice = rng.choice(len(mfile.data),
+    -                                         size = nsub,
+    -                                         replace = False)
+    -                     
+366 +                     choice = rng.choice(len(mfile.data), size=nsub, replace=False)
+367 +
+368 |                     mdata = mfile.data[choice]
+    -                 
+369 |
+--------------------------------------------------------------------------------
+373 |                 id_len = len(mdata)
+    -             
+374 +
+375 |             else:
+    -                 mdata = mfile.data[np.newaxis,:]
+376 +                 mdata = mfile.data[np.newaxis, :]
+377 |                 id_len = 1
+    -                 choice=np.array([0])
+    -             
+    -         
+    -         fids = [str(file)]*id_len
+378 +                 choice = np.array([0])
+379 +
+380 +         fids = [str(file)] * id_len
+381 |         nids = list(choice.astype(str))
+    -         ids = list(map('@'.join,zip(nids,fids)))
+    -         
+382 +         ids = list(map("@".join, zip(nids, fids)))
+383 +
+384 |         ids = np.array(ids)
+    -         if f == 0: 
+385 +         if f == 0:
+386 |             mdata_out = mdata
+387 |             ids_out = ids
+388 |
+389 |         else:
+390 +             mdata_out = np.concat((mdata_out, mdata))
+391 |
+    -             mdata_out = np.concat((mdata_out,mdata))
+392 +             ids_out = np.concat((ids_out, ids))
+393 +     id_shuffle = np.arange(mdata_out.shape[0])
+394 +     rng.shuffle(id_shuffle)
+395 |
+    -             ids_out = np.concat((ids_out, ids))
+    -     id_shuffle=np.arange(mdata_out.shape[0])
+    -     rng.shuffle(
+    -         id_shuffle)
+    -     
+396 |     print(f"Only {mdata_out.shape[0]} particles available")
+    -     
+    -     return (mdata_out[id_shuffle],ids_out[id_shuffle]), mdata_out.shape[0]
+397 |
+    -     
+398 +     return (mdata_out[id_shuffle], ids_out[id_shuffle]), mdata_out.shape[0]
+399 +
+400 +
+401 | def get_part_locs(config: Any, rng) -> tuple[Any, int]:
+    -     """  
+402 +     """
+403 |     Load particle locations from dataset path.
+--------------------------------------------------------------------------------
+411 |     dset_path = config.dataset
+    -     optics=None
+412 +     optics = None
+413 |
+    -     if dset_path.suffix == '.star':
+414 +     if dset_path.suffix == ".star":
+415 |         metadata = starfile.read(dset_path)
+    -         particles = metadata['particles']
+    -         particles[["rlnStackID","rlnStackName"]] = particles.rlnImageName.str.split("@", expand=True)
+    -         particles['rlnStackID'] = particles['rlnStackID'].astype(int)
+416 +         particles = metadata["particles"]
+417 +         particles[["rlnStackID", "rlnStackName"]] = particles.rlnImageName.str.split(
+418 +             "@", expand=True
+419 +         )
+420 +         particles["rlnStackID"] = particles["rlnStackID"].astype(int)
+421 |
+    -         optics = metadata['optics']
+422 +         optics = metadata["optics"]
+423 |         n_max = len(particles)
+424 |
+    -         choice = rng.choice(len(particles),
+    -                                         size = config.num,
+    -                                         replace = False)
+    -         
+425 +         choice = rng.choice(len(particles), size=config.num, replace=False)
+426 +
+427 |         particles_sub = particles.iloc[choice].reset_index(drop=True)
+428 |
+    -     elif dset_path.suffix in ['.txt','.mrc','.mrcs']:
+    -         particles_sub, n_max = multi_mrcs(dset_path,config.num,rng)
+429 +     elif dset_path.suffix in [".txt", ".mrc", ".mrcs"]:
+430 +         particles_sub, n_max = multi_mrcs(dset_path, config.num, rng)
+431 |     else:
+--------------------------------------------------------------------------------
+439 |
+    - def open_part(x: int, part_locs: Any, name_ids: list[str], dset_path: str,
+    -               stacks: dict | None = None) -> tuple[np.ndarray, list[str]]:
+440 + def open_part(
+441 +     x: int,
+442 +     part_locs: Any,
+443 +     name_ids: list[str],
+444 +     dset_path: str,
+445 +     stacks: dict | None = None,
+446 + ) -> tuple[np.ndarray, list[str]]:
+447 |     """
+--------------------------------------------------------------------------------
+461 |         stacks = {}
+    -     if dset_path.suffix == '.star':
+462 +     if dset_path.suffix == ".star":
+463 |         parent = PurePath(dset_path).parent
+    -         stack_loc = part_locs.loc[x,'rlnStackName']
+464 +         stack_loc = part_locs.loc[x, "rlnStackName"]
+465 |         if stack_loc not in stacks:
+466 |             stacks[stack_loc] = load_mrc(str(PurePath(parent).joinpath(stack_loc)))
+467 |         stack = stacks[stack_loc]
+    -         im = stack if stack.ndim == 2 else stack[part_locs.loc[x,'rlnStackID']-1]
+468 +         im = stack if stack.ndim == 2 else stack[part_locs.loc[x, "rlnStackID"] - 1]
+469 |         name_ids = part_locs
+470 |
+    -     elif dset_path.suffix in ['.txt','.mrc','.mrcs']:
+    -     
+471 +     elif dset_path.suffix in [".txt", ".mrc", ".mrcs"]:
+472 |         im = part_locs[0][x]
+    -     
+473 +
+474 |         name_ids.append(part_locs[1][x])
+--------------------------------------------------------------------------------
+480 |
+    - def sinogram_main(config: Any, part_locs: Any, subset: list[int], optics: pd.DataFrame,
+    -                   rng
+    -                   ) -> tuple[np.ndarray, np.ndarray, int, list[str]]:
+481 + def sinogram_main(
+482 +     config: Any, part_locs: Any, subset: list[int], optics: pd.DataFrame, rng
+483 + ) -> tuple[np.ndarray, np.ndarray, int, list[str]]:
+484 |     """
+--------------------------------------------------------------------------------
+498 |
+    -     for i,x in enumerate(subset):
+499 +     for i, x in enumerate(subset):
+500 |         image, name_ids = open_part(x, part_locs, name_ids, config.dataset)
+--------------------------------------------------------------------------------
+507 |         else:
+    -
+508 |             all_images[i] = image
+509 |
+    -     if config.dataset.suffix == '.star':
+510 +     if config.dataset.suffix == ".star":
+511 |         part_info = part_locs[subset].reset_index(keep=False)
+512 |     else:
+513 |         part_info = None
+    -
+    -     all_sinos,all_images = preprocess_multi(all_images, config, ds_size, part_info, optics, rng)
+514 |
+515 +     all_sinos, all_images = preprocess_multi(
+516 +         all_images, config, ds_size, part_info, optics, rng
+517 +     )
+518 |
+    |
+
+unformatted: File would be reformatted
+  --> clic/inout/star_writer.py:32:1
+   |
+31 |     if isinstance(ids, list):
+   -
+   -         starfile.write({
+   -             'particles':pd.DataFrame(
+   -             {
+   -                 'rlnImageName': ids
+   -             })}, file_name
+   -         )
+32 +         starfile.write({"particles": pd.DataFrame({"rlnImageName": ids})}, file_name)
+33 |     else:
+   -         starfile.write({'optics': optics,'particles':ids}, file_name)
+34 +         starfile.write({"optics": optics, "particles": ids}, file_name)
+35 |
+36 |
+   - def update_data(tags: list[str], labels: list[str], table: list[list[str]], it: int
+   -                 ) -> tuple[list[str], list[list[str]]]:
+37 + def update_data(
+38 +     tags: list[str], labels: list[str], table: list[list[str]], it: int
+39 + ) -> tuple[list[str], list[list[str]]]:
+40 |     """
+--------------------------------------------------------------------------------
+51 |     """
+   -     tags.append(f'_it{it}')
+52 +     tags.append(f"_it{it}")
+53 |     for i, row in enumerate(table):
+   -         row[it] = f'{labels[i]}'
+54 +         row[it] = f"{labels[i]}"
+55 |     return tags, table
+56 |
+57 |
+   - def end_write(tags: list[str], table: list[list[str]],
+   -               z_score_list: list[str], clic_dir: str, ids: list[str]) -> None:
+58 + def end_write(
+59 +     tags: list[str],
+60 +     table: list[list[str]],
+61 +     z_score_list: list[str],
+62 +     clic_dir: str,
+63 +     ids: list[str],
+64 + ) -> None:
+65 |     """
+--------------------------------------------------------------------------------
+74 |     """
+   -     if isinstance(ids,pd.DataFrame):
+   -         ids=ids['rlnImageName']
+   -
+   -
+   -     table = np.insert(table,0,z_score_list,axis=0)
+   -     cluster_table = pd.DataFrame(table , columns=tags)
+   -
+   -
+   -     cluster_table['rlnID'] = np.insert(np.arange(len(ids)), 0, 0)
+75 +     if isinstance(ids, pd.DataFrame):
+76 +         ids = ids["rlnImageName"]
+77 |
+   -     cluster_table['rlnImageName'] = np.insert(ids,0,'z_score')
+   -     starfile.write({'particles': cluster_table}, f'{clic_dir}/particles_CLIC.star')
+78 +     table = np.insert(table, 0, z_score_list, axis=0)
+79 +     cluster_table = pd.DataFrame(table, columns=tags)
+80 |
+81 +     cluster_table["rlnID"] = np.insert(np.arange(len(ids)), 0, 0)
+82 |
+83 +     cluster_table["rlnImageName"] = np.insert(ids, 0, "z_score")
+84 +     starfile.write({"particles": cluster_table}, f"{clic_dir}/particles_CLIC.star")
+   |
+
+unformatted: File would be reformatted
+   --> clic/log.py:26:1
+    |
+25  | """
+26  +
+27  | import json
+--------------------------------------------------------------------------------
+41  | class Config(BaseModel):
+    -
+    -     dataset: PurePath = Field('',description="data_path")
+    -     num: PositiveInt = Field(1000, description = "dataset size")
+    -     batch_size: int | None = Field(None,description="Batch size")
+    -     downscale: PositiveFloat = Field(1,description="downscaling")
+    -     tightmask: Any | None = Field(None, description= "apply tightmask")
+    -     filter_method: str = Field("butter",description="bandpass filter method")
+    -     lowpass: int | None = Field(None,description="lowpass filter value in angstrom")
+    -     highpass: int | None = Field(None,description="highpass filter value in angstrom ")
+    -     pixel_size: PositiveFloat = Field(1, description= "pixel size")
+42  +     dataset: PurePath = Field("", description="data_path")
+43  +     num: PositiveInt = Field(1000, description="dataset size")
+44  +     batch_size: int | None = Field(None, description="Batch size")
+45  +     downscale: PositiveFloat = Field(1, description="downscaling")
+46  +     tightmask: Any | None = Field(None, description="apply tightmask")
+47  +     filter_method: str = Field("butter", description="bandpass filter method")
+48  +     lowpass: int | None = Field(None, description="lowpass filter value in angstrom")
+49  +     highpass: int | None = Field(None, description="highpass filter value in angstrom ")
+50  +     pixel_size: PositiveFloat = Field(1, description="pixel size")
+51  |     apply_ctf_correction: bool = Field(False, description="perform ctf correction")
+    -     centre_particles: bool = Field(False, description="centre particles based on Class2D")
+52  +     centre_particles: bool = Field(
+53  +         False, description="centre particles based on Class2D"
+54  +     )
+55  |     snr: float | None = Field(None, description="snr ratio to add noise to the image")
+    -     model: str = Field("UMAP",description="Model type")
+    -     cluster_method: str = Field("hdbscan",description="method of clustering when unknown clusters")
+56  +     model: str = Field("UMAP", description="Model type")
+57  +     cluster_method: str = Field(
+58  +         "hdbscan", description="method of clustering when unknown clusters"
+59  +     )
+60  |
+    -     lines: PositiveInt = Field(120,description="number of sinogram lines")
+    -     comps: list[PositiveInt] = Field([3,2], description="number of dimensions to reduce to")
+    -     nearest_neighbours: PositiveInt = Field(15, description="nearest neighbours (for UMAP and LLE)")
+61  +     lines: PositiveInt = Field(120, description="number of sinogram lines")
+62  +     comps: list[PositiveInt] = Field(
+63  +         [3, 2], description="number of dimensions to reduce to"
+64  +     )
+65  +     nearest_neighbours: PositiveInt = Field(
+66  +         15, description="nearest neighbours (for UMAP and LLE)"
+67  +     )
+68  |     min_distance: PositiveFloat = Field(0.15, description="minimum distance (for UMAP)")
+69  |
+    -     clusters: PositiveInt | None = Field(2,description="number of clusters")
+70  +     clusters: PositiveInt | None = Field(2, description="number of clusters")
+71  |     gpu: bool = Field(False, description="use GPUs")
+--------------------------------------------------------------------------------
+84  |     """
+    -     return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(length))
+85  +     return "".join(
+86  +         random.choice(string.ascii_letters + string.digits) for _ in range(length)
+87  +     )
+88  |
+--------------------------------------------------------------------------------
+101 |     config_dict = config.model_dump()
+    -     for key,val in config_dict.items():
+    -
+102 +     for key, val in config_dict.items():
+103 |         if isinstance(val, PurePath):
+104 |             config_dict[key] = str(val)
+105 |
+    -         if isinstance(val,list):
+    -             config_dict[key] = ','.join([str(i) for i in val])
+    -     
+106 +         if isinstance(val, list):
+107 +             config_dict[key] = ",".join([str(i) for i in val])
+108 +
+109 |     Path("Configs").mkdir(exist_ok=True)
+110 |
+    -     with open(f"Configs/{exp_id}.json","w") as confile:
+111 +     with open(f"Configs/{exp_id}.json", "w") as confile:
+112 |         json.dump(config_dict, confile, indent=4)
+--------------------------------------------------------------------------------
+118 |         with open(fpath, "r") as conffile:
+    -
+119 |             conf = json.load(conffile)
+    -             if isinstance(conf["comps"],int):
+120 +             if isinstance(conf["comps"], int):
+121 |                 conf["comps"] = str(conf["comps"])
+    -             if isinstance(conf["comps"],(int,str)):
+    -                 conf["comps"] = [int(i) for i in conf["comps"].split(',')]
+    -             config = Config(**conf) 
+122 +             if isinstance(conf["comps"], (int, str)):
+123 +                 conf["comps"] = [int(i) for i in conf["comps"].split(",")]
+124 +             config = Config(**conf)
+125 |
+    -
+    -         if  len(str(config.dataset)) ==0:
+126 +         if len(str(config.dataset)) == 0:
+127 |             raise ValueError("dataset path not provided!")
+128 |
+129 |         return config
+    -     
+130 +
+131 |     except ValidationError as e:
+132 |         raise ImportError(f"config_file is invalid: {e}")
+    -     
+133 |
+134 +
+135 | def store_images(all_ims: Any, all_sinos: Any, all_ids: Any, exp_id: str) -> None:
+--------------------------------------------------------------------------------
+167 |     for exp_conf in experiments:
+    -         
+168 |         exp_id = Path(exp_conf).stem
+--------------------------------------------------------------------------------
+184 |
+185 +
+186 | def collate_configs() -> None:
+--------------------------------------------------------------------------------
+196 |     for exp_conf in experiments:
+    -         
+197 |         exp_id = Path(exp_conf).stem
+--------------------------------------------------------------------------------
+212 |
+    - def pop_features(config: dict[str, Any], score: float,
+    -                  out_list: list[list[Any]], exp_id: str
+    -                  ) -> tuple[list[str], list[list[Any]]]:
+213 +
+214 + def pop_features(
+215 +     config: dict[str, Any], score: float, out_list: list[list[Any]], exp_id: str
+216 + ) -> tuple[list[str], list[list[Any]]]:
+217 |     """
+--------------------------------------------------------------------------------
+239 |     return features, out_list
+    -
+    |
+
+unformatted: File would be reformatted
+   --> clic/main.py:49:1
+    |
+48  |     import warnings
+49  +
+50  |     warnings.simplefilter("ignore")
+51  |
+52  +
+53  | @click.command(name="CLIC")
+    - @click.option("--dataset","-ds",type=WildCardType(exists=True),
+    -               help="path to data")
+54  + @click.option("--dataset", "-ds", type=WildCardType(exists=True), help="path to data")
+55  | @click.option("-n", "--num", help="number of particles", default=1000, type=int)
+    -
+56  | @click.option("-b", "--batch_size", help="batch size", default=None, type=int)
+    - @click.option("-d", "--downscale",
+    -               help="Downscaling of image prior to making sinograms",
+    -               type=int, default = 1)
+    - @click.option("-hp", "--highpass",
+    -               help = "value of image filter highpass resolution in angstroms",
+    -               type=int)
+    - @click.option("-lp", "--lowpass",
+    -               help = "value of image filter lowpass resolution in angstroms",
+    -             type=int)
+    - @click.option("-ps", "--pixel_size",
+    -               help = "pixel size in angstroms",
+    -               default=1, type=float)
+    - @click.option("-tm", "--tightmask",
+    -               help = "apply tightmask before filtering",
+    -               default = None)
+    - @click.option("-cp", "--centre-particles",
+    -               help = "center particles if star file with devaitions exists",
+    -               is_flag=True)
+    - @click.option("-ctf", "--apply-ctf-correction",
+    -               help = "apply CTF correction to image if CTF data is available",
+    -               is_flag=True)
+    - @click.option("-fm", "--filter_method",
+    -               help = "image filter method",
+    -               default="butter", type=str)
+    - @click.option("-c", "--comps",
+    -               help = "number of components in dimensional reduction",
+    -               default=None, type=str)
+    - @click.option("-nn", "--nearest-neighbours",
+    -               help = "number of nearest neighbours (for UMAP and LLE)",
+    -               default=15, type=int)
+    - @click.option("-md", "--min-distance",
+    -               help = "minimum distance (for UMAP)",
+    -               default=0.15, type=float)
+    - @click.option("-m", "--model",
+    -                help = "Dimension reduction technique",
+    -                default='UMAP', type=str)
+    - @click.option("-cm", "--cluster-method",
+    -                help = "method for clustering when number of clusters unknown",
+    -                default='hdbscan', type=str)
+    - @click.option("-s", "--save_model",
+    -               help = "Save model",
+    -               is_flag=True)
+    - @click.option("-l", "--lines",
+    -               help = "Number of sinogram lines",
+    -               default=120, type=int)
+    - @click.option("-g", "--gpu",
+    -               help = "Run on GPU",
+    -               is_flag=True)
+    - @click.option("-k", "--clusters", help = "Number of clusters", type=int)
+    - @click.option("-r", "--snr",
+    -               help = "Signal to noise ratio to be applied to projection",
+    -               default=None, type=float)
+    - def run(dataset,
+    -         num: int,
+    -         comps: str,
+    -         model: str,
+    -         clusters: int,
+    -         batch_size: int | None = None,
+    -         downscale:int = 1,
+    -         highpass: int | None  = None,
+    -         lowpass:int | None = None,
+    -         tightmask: str | None = None,
+    -         pixel_size: int = 1,
+    -         filter_method: str = 'butter',
+    -         nearest_neighbours: int = 15,
+    -         min_distance: float = 0.15,
+    -         apply_ctf_correction: bool = False,
+    -         centre_particles: bool = False, 
+    -         cluster_method: str = 'hdbscan',
+    -         save_model: bool = False,
+    -         lines: int = 120,
+    -         gpu: bool = True,
+    -         snr: float | None = None, 
+    -         rng = None) -> None :
+    -     """ 
+57  + @click.option(
+58  +     "-d",
+59  +     "--downscale",
+60  +     help="Downscaling of image prior to making sinograms",
+61  +     type=int,
+62  +     default=1,
+63  + )
+64  + @click.option(
+65  +     "-hp",
+66  +     "--highpass",
+67  +     help="value of image filter highpass resolution in angstroms",
+68  +     type=int,
+69  + )
+70  + @click.option(
+71  +     "-lp",
+72  +     "--lowpass",
+73  +     help="value of image filter lowpass resolution in angstroms",
+74  +     type=int,
+75  + )
+76  + @click.option(
+77  +     "-ps", "--pixel_size", help="pixel size in angstroms", default=1, type=float
+78  + )
+79  + @click.option(
+80  +     "-tm", "--tightmask", help="apply tightmask before filtering", default=None
+81  + )
+82  + @click.option(
+83  +     "-cp",
+84  +     "--centre-particles",
+85  +     help="center particles if star file with devaitions exists",
+86  +     is_flag=True,
+87  + )
+88  + @click.option(
+89  +     "-ctf",
+90  +     "--apply-ctf-correction",
+91  +     help="apply CTF correction to image if CTF data is available",
+92  +     is_flag=True,
+93  + )
+94  + @click.option(
+95  +     "-fm", "--filter_method", help="image filter method", default="butter", type=str
+96  + )
+97  + @click.option(
+98  +     "-c",
+99  +     "--comps",
+100 +     help="number of components in dimensional reduction",
+101 +     default=None,
+102 +     type=str,
+103 + )
+104 + @click.option(
+105 +     "-nn",
+106 +     "--nearest-neighbours",
+107 +     help="number of nearest neighbours (for UMAP and LLE)",
+108 +     default=15,
+109 +     type=int,
+110 + )
+111 + @click.option(
+112 +     "-md",
+113 +     "--min-distance",
+114 +     help="minimum distance (for UMAP)",
+115 +     default=0.15,
+116 +     type=float,
+117 + )
+118 + @click.option(
+119 +     "-m", "--model", help="Dimension reduction technique", default="UMAP", type=str
+120 + )
+121 + @click.option(
+122 +     "-cm",
+123 +     "--cluster-method",
+124 +     help="method for clustering when number of clusters unknown",
+125 +     default="hdbscan",
+126 +     type=str,
+127 + )
+128 + @click.option("-s", "--save_model", help="Save model", is_flag=True)
+129 + @click.option("-l", "--lines", help="Number of sinogram lines", default=120, type=int)
+130 + @click.option("-g", "--gpu", help="Run on GPU", is_flag=True)
+131 + @click.option("-k", "--clusters", help="Number of clusters", type=int)
+132 + @click.option(
+133 +     "-r",
+134 +     "--snr",
+135 +     help="Signal to noise ratio to be applied to projection",
+136 +     default=None,
+137 +     type=float,
+138 + )
+139 + def run(
+140 +     dataset,
+141 +     num: int,
+142 +     comps: str,
+143 +     model: str,
+144 +     clusters: int,
+145 +     batch_size: int | None = None,
+146 +     downscale: int = 1,
+147 +     highpass: int | None = None,
+148 +     lowpass: int | None = None,
+149 +     tightmask: str | None = None,
+150 +     pixel_size: int = 1,
+151 +     filter_method: str = "butter",
+152 +     nearest_neighbours: int = 15,
+153 +     min_distance: float = 0.15,
+154 +     apply_ctf_correction: bool = False,
+155 +     centre_particles: bool = False,
+156 +     cluster_method: str = "hdbscan",
+157 +     save_model: bool = False,
+158 +     lines: int = 120,
+159 +     gpu: bool = True,
+160 +     snr: float | None = None,
+161 +     rng=None,
+162 + ) -> None:
+163 +     """
+164 |     Main function to run the CLIC clustering pipeline.
+--------------------------------------------------------------------------------
+168 |     start = time.time()
+    -      
+169 +
+170 |     if rng is None:
+--------------------------------------------------------------------------------
+174 |
+    -     local_args['comps'] = [int(i) for i in local_args['comps'].split(',')]
+175 +     local_args["comps"] = [int(i) for i in local_args["comps"].split(",")]
+176 |
+177 |     config = Config(**local_args)
+178 |
+179 |     if config.model == "PCA+UMAP" and len(config.comps) == 1:
+    -         raise Exception("When using PCA+UMAP two components seperated by a comma must be provided!")
+180 +         raise Exception(
+181 +             "When using PCA+UMAP two components seperated by a comma must be provided!"
+182 +         )
+183 |     exp_id = random_string(6)
+    -     store_config(config,exp_id)    
+184 +     store_config(config, exp_id)
+185 |     exp_dir = f"exp_{exp_id}"
+186 |     print(f"Experiment running under id: {exp_id}")
+    -     os.makedirs(exp_dir, exist_ok = True)
+    -     part_locs,optics, n = get_part_locs(config, rng)
+187 +     os.makedirs(exp_dir, exist_ok=True)
+188 +     part_locs, optics, n = get_part_locs(config, rng)
+189 |     batches = batching(n, config.batch_size, rng)
+190 |
+    -     if config.dataset.suffix in [".txt",".mrcs"]:
+191 +     if config.dataset.suffix in [".txt", ".mrcs"]:
+192 |         part_ids = part_locs[1]
+    -     
+    -     else: 
+193 +
+194 +     else:
+195 |         part_ids = part_locs[1]
+196 |
+197 |     with open(f"{exp_dir}/particle_ids.txt", "w") as fl:
+    -
+198 |         fl.writelines(f"{line}\n" for line in part_ids)
+199 |
+200 |     all_name_ids = []
+201 |
+    -     batch_classes=[]
+    -     batch_numbers=[]
+    -     batch_times=[]
+    -     for b,batch in enumerate(batches):
+202 +     batch_classes = []
+203 +     batch_numbers = []
+204 +     batch_times = []
+205 +     for b, batch in enumerate(batches):
+206 |         start_batch = time.time()
+    -         batch_dir = f'{exp_dir}/batch_{b}'
+    -         os.makedirs(batch_dir, exist_ok = True)
+    -         print(f"### Running batch {b+1} of {len(batches)} with size {len(batch)} particles ###")
+207 +         batch_dir = f"{exp_dir}/batch_{b}"
+208 +         os.makedirs(batch_dir, exist_ok=True)
+209 +         print(
+210 +             f"### Running batch {b + 1} of {len(batches)} with size {len(batch)} particles ###"
+211 +         )
+212 |
+    -         all_sinos, all_ims, num, name_ids = sinogram_main(config, part_locs,
+    -                                                                   batch, optics, rng)
+213 +         all_sinos, all_ims, num, name_ids = sinogram_main(
+214 +             config, part_locs, batch, optics, rng
+215 +         )
+216 |         if config.save_model:
+    -                 np.save(f"{batch_dir}/cents.npy",
+    -                         all_sinos)
+217 +             np.save(f"{batch_dir}/cents.npy", all_sinos)
+218 |         if b == 0:
+219 |             store_images(all_ims, all_sinos, name_ids, exp_dir)
+220 |         if isinstance(name_ids, pd.DataFrame):
+    -
+221 |             if len(all_name_ids) == 0:
+222 |                 all_name_ids = name_ids
+223 |             else:
+    -                 all_name_ids = pd.concat((all_name_ids,name_ids))
+224 +                 all_name_ids = pd.concat((all_name_ids, name_ids))
+225 |             all_name_ids.drop_duplicates()
+--------------------------------------------------------------------------------
+234 |         if config.comps is not None:
+    -             lines_reddim = fitmodel(all_sinos,
+    -                                                     config.model, 
+    -                                                     config.comps,
+    -                                                     config.nearest_neighbours,
+    -                                                     config.min_distance,
+    -                                                     batch_dir,
+    -                                                     config.save_model)
+235 +             lines_reddim = fitmodel(
+236 +                 all_sinos,
+237 +                 config.model,
+238 +                 config.comps,
+239 +                 config.nearest_neighbours,
+240 +                 config.min_distance,
+241 +                 batch_dir,
+242 +                 config.save_model,
+243 +             )
+244 |
+245 |             if config.save_model:
+    -                 np.save(f"{batch_dir}/cents.npy",
+    -                         all_sinos)
+    -
+246 +                 np.save(f"{batch_dir}/cents.npy", all_sinos)
+247 |
+    -             
+248 |         else:
+249 |             lines_reddim = all_sinos
+250 |             config.comps = all_sinos.shape[-1]
+    -         
+    -         bclass,bnum = clustering_main(lines_reddim, config, batch_dir, name_ids)
+251 +
+252 +         bclass, bnum = clustering_main(lines_reddim, config, batch_dir, name_ids)
+253 |         batch_classes.append(bclass)
+254 |         batch_numbers.append(bnum)
+255 |
+    -         batch_time=time.time() - start_batch
+256 +         batch_time = time.time() - start_batch
+257 |         batch_times.append(batch_time)
+--------------------------------------------------------------------------------
+264 |
+    -     for b,batch in enumerate(batches):
+265 +     for b, batch in enumerate(batches):
+266 |         matrix[b] = make_slice(batch_classes[b], batch, matrix.shape)
+    -     print (f"Number of clusters detected: {matrix.shape[-1]}")
+267 +     print(f"Number of clusters detected: {matrix.shape[-1]}")
+268 |     labels = make_line(matrix)
+    -
+269 |
+--------------------------------------------------------------------------------
+275 |     print(f"### Total time: {total_time:.2f}s ###")
+    -     with open(f"{exp_dir}/times.txt","w") as timefile:
+276 +     with open(f"{exp_dir}/times.txt", "w") as timefile:
+277 |         timefile.write(f"{total_time:.2f},{np.mean(batch_times):.2f}\n")
+    -     
+278 |
+279 |
+    - def batching(size, b_size,rng):
+280 + def batching(size, b_size, rng):
+281 |     """
+--------------------------------------------------------------------------------
+298 |
+    -     size_half = int(np.floor(b_size/2))
+299 +     size_half = int(np.floor(b_size / 2))
+300 |     batch_dist = np.array(
+    -         [np.concatenate(
+    -             (rng.choice(x, size = size_half, replace = False).astype(int),
+    -              np.array(range(x, x+size_half)))) for x in range(size_half*2, size, size_half)])
+    -     
+    -     batch_dist = np.concatenate(([np.arange(0, size_half*2)], batch_dist))
+    -     if (size-size_half*2) % (size_half) != 0:
+    -         
+301 +         [
+302 +             np.concatenate(
+303 +                 (
+304 +                     rng.choice(x, size=size_half, replace=False).astype(int),
+305 +                     np.array(range(x, x + size_half)),
+306 +                 )
+307 +             )
+308 +             for x in range(size_half * 2, size, size_half)
+309 +         ]
+310 +     )
+311 +
+312 +     batch_dist = np.concatenate(([np.arange(0, size_half * 2)], batch_dist))
+313 +     if (size - size_half * 2) % (size_half) != 0:
+314 |         max_n_arg = np.argwhere(batch_dist[-1] == size)[0][0].astype(int)
+315 |
+    -
+    -         batch_endfill = np.array([i for i in range(b_size) if i not in batch_dist[-1, :max_n_arg]])
+316 +         batch_endfill = np.array(
+317 +             [i for i in range(b_size) if i not in batch_dist[-1, :max_n_arg]]
+318 +         )
+319 |         rng.shuffle(batch_endfill)
+320 |         batch_dist[-1] = np.concatenate(
+    -             (batch_dist[-1, :max_n_arg], batch_endfill[:(size_half*2 - max_n_arg)].astype(int)))
+321 +             (
+322 +                 batch_dist[-1, :max_n_arg],
+323 +                 batch_endfill[: (size_half * 2 - max_n_arg)].astype(int),
+324 +             )
+325 +         )
+326 |     return batch_dist
+    |
+
+unformatted: File would be reformatted
+   --> clic/utils/customs.py:11:1
+    |
+10  | class WildCardType(Path):
+    -
+11  |     def convert(
+--------------------------------------------------------------------------------
+27  |             except OSError:
+    -                 if len(glob(rv))>0:
+28  +                 if len(glob(rv)) > 0:
+29  |                     self.type = None
+30  |                     return self.coerce_path_result(rv)
+    -                 
+31  +
+32  |                 if not self.exists:
+--------------------------------------------------------------------------------
+103 |
+    -     return os.cpu_count() or 1
+104 +     return os.cpu_count() or 1
+    |
+
+unformatted: File would be reformatted
+  --> clic/utils/cutter.py:61:36
+   |
+60 |     dendro_star = gemmi.cif.read_file(star_file)
+   -     block = dendro_star.find_block('particles')
+61 +     block = dendro_star.find_block("particles")
+62 |     for x in block:
+--------------------------------------------------------------------------------
+67 |     it = from_z(z_row, z_cut)
+   -     im_names = [x for x in block.find_values('_path')][1:]
+   -     vals = list(block.find_values(f'_it{it}'))[1:]
+68 +     im_names = [x for x in block.find_values("_path")][1:]
+69 +     vals = list(block.find_values(f"_it{it}"))[1:]
+70 |     classes = [int(x) for x in vals]
+--------------------------------------------------------------------------------
+74 |
+   - if __name__ == '__main__':
+75 + if __name__ == "__main__":
+76 |     parser = argparse.ArgumentParser()
+77 |
+78 |     parser.add_argument(
+   -         "-i", "--input",
+   -         help="STAR file from CLIC",
+   -         required=True,
+   -         type=str
+79 +         "-i", "--input", help="STAR file from CLIC", required=True, type=str
+80 |     )
+81 |     parser.add_argument(
+   -         "-c", "--cut",
+   -         help="Level to cut at",
+   -         required=True,
+   -         type=float
+82 +         "-c", "--cut", help="Level to cut at", required=True, type=float
+83 |     )
+   |
+
+unformatted: File would be reformatted
+   --> clic/utils/min_matrix.py:23:1
+    |
+22  | """
+23  +
+24  | import collections
+--------------------------------------------------------------------------------
+51  |
+    - def make_slice(lin_batch: list[int], batch_ids: list[int], bnd: tuple[int, int, int]) -> np.ndarray:
+52  + def make_slice(
+53  +     lin_batch: list[int], batch_ids: list[int], bnd: tuple[int, int, int]
+54  + ) -> np.ndarray:
+55  |     """
+--------------------------------------------------------------------------------
+67  |     batch = np.zeros((n, d), dtype=int)
+    -     top_classes = {key:val for key,val in collections.Counter(lin_batch).items() if val>int(0.05*n)}
+    -     top_classes=list(top_classes.keys())
+68  +     top_classes = {
+69  +         key: val
+70  +         for key, val in collections.Counter(lin_batch).items()
+71  +         if val > int(0.05 * n)
+72  +     }
+73  +     top_classes = list(top_classes.keys())
+74  |     for i, i_class in enumerate(lin_batch):
+--------------------------------------------------------------------------------
+110 |     aligned_matrix = np.array([matrix[0]], dtype=int)
+    -     if b==1:
+111 +     if b == 1:
+112 |         return aligned_matrix
+113 |     perm_list = list(permutations(range(d)))
+    -
+114 |
+    |
+
+unformatted: File would be reformatted
+   --> clic/utils/spectral.py:59:1
+    |
+58  |
+59  +
+60  | def circular_tightmask(mask: np.ndarray) -> np.ma.MaskedArray:
+--------------------------------------------------------------------------------
+73  |     dist = np.sqrt((x - center[0]) ** 2 + (y - center[1]) ** 2)
+    -     min_radius = np.ma.array(dist, mask=np.abs(mask-1)).max()
+    -     min_radius = min(min_radius, (w//2)**2)
+74  +     min_radius = np.ma.array(dist, mask=np.abs(mask - 1)).max()
+75  +     min_radius = min(min_radius, (w // 2) ** 2)
+76  |     mask = dist <= min_radius
+77  |     return mask
+78  |
+79  |
+    - def tightmask(image: np.ndarray,method = "close", lpass: int = 20,
+    -                dilate_radius: int = 5, gkern_size: int = 5) -> np.ndarray:
+80  + def tightmask(
+81  +     image: np.ndarray,
+82  +     method="close",
+83  +     lpass: int = 20,
+84  +     dilate_radius: int = 5,
+85  +     gkern_size: int = 5,
+86  + ) -> np.ndarray:
+87  |     """
+--------------------------------------------------------------------------------
+101 |     disc = mph.disk(dilate_radius)
+    -     dilated = np.array(
+    -         [mph.binary_dilation(x, disc).astype(float) for x in bin_image]
+    -         )
+    -     cleared = np.array(
+    -         [clear_border(x) for x in dilated]
+    -         )
+102 +     dilated = np.array([mph.binary_dilation(x, disc).astype(float) for x in bin_image])
+103 +     cleared = np.array([clear_border(x) for x in dilated])
+104 |     if method == "circular":
+    -         mask = np.array(
+    -             [circular_tightmask(x).astype(float) for x in cleared]
+    -             )
+    -     else: 
+105 +         mask = np.array([circular_tightmask(x).astype(float) for x in cleared])
+106 +     else:
+107 |         mask = cleared
+    -     gauss_tmask =np.array([
+    -         cv2.GaussianBlur(x, (gkern_size, gkern_size), 0) for x in mask]
+108 +     gauss_tmask = np.array(
+109 +         [cv2.GaussianBlur(x, (gkern_size, gkern_size), 0) for x in mask]
+110 |     )
+--------------------------------------------------------------------------------
+127 |
+    - def Fo2Re(four_trans: np.ndarray,im_shape: list) -> np.ndarray:
+128 +
+129 + def Fo2Re(four_trans: np.ndarray, im_shape: list) -> np.ndarray:
+130 |     """
+--------------------------------------------------------------------------------
+140 |
+    -     if im_shape[0] | im_shape[1] != four_trans.shape[0]: 
+141 +     if im_shape[0] | im_shape[1] != four_trans.shape[0]:
+142 |         image = resize(image, im_shape)
+143 |     return image
+144 |
+    - def noise_whitening(spec: np.ndarray, average:bool=True) -> np.ndarray:
+145 |
+    -     power_spec = np.abs(spec)**2
+146 + def noise_whitening(spec: np.ndarray, average: bool = True) -> np.ndarray:
+147 +
+148 +     power_spec = np.abs(spec) ** 2
+149 |
+150 |     if average:
+    -         average_pspec = np.mean(power_spec,axis=0)
+151 +         average_pspec = np.mean(power_spec, axis=0)
+152 |
+--------------------------------------------------------------------------------
+156 |
+    -         whitened_spec = spec/noise_amplitude
+157 +         whitened_spec = spec / noise_amplitude
+158 |
+159 |     else:
+    -
+160 |         radial_pspec = np.array([compute_radial_profile(x) for x in power_spec])
+161 |
+162 |         noise_amplitude = np.sqrt(radial_pspec) + 1e-8
+163 |
+    -         whitened_spec = spec/noise_amplitude
+164 +         whitened_spec = spec / noise_amplitude
+165 |
+166 |     return whitened_spec
+167 |
+168 |
+    - def filter_image(image: np.ndarray,
+    -                 low: float | None = None,
+    -                 high: float | None = None,
+    -                 width: int = 5,
+    -                 order: int = 5,
+    -                 pixel_size: float = 1,
+    -                 ctf_params: dict | None = None, 
+    -                 method: str = "butter") -> tuple[np.ndarray, np.ndarray]:
+169 + def filter_image(
+170 +     image: np.ndarray,
+171 +     low: float | None = None,
+172 +     high: float | None = None,
+173 +     width: int = 5,
+174 +     order: int = 5,
+175 +     pixel_size: float = 1,
+176 +     ctf_params: dict | None = None,
+177 +     method: str = "butter",
+178 + ) -> tuple[np.ndarray, np.ndarray]:
+179 |     """
+--------------------------------------------------------------------------------
+195 |     if original_dim == 2:
+    -
+196 |         image = image[np.newaxis]
+--------------------------------------------------------------------------------
+202 |     if low is None and high is None:
+    -         mask=np.ones(spec.shape[1:])
+203 +         mask = np.ones(spec.shape[1:])
+204 |
+--------------------------------------------------------------------------------
+211 |
+    -         mask = mask.repeat(spec.shape[0],0)
+212 +         mask = mask.repeat(spec.shape[0], 0)
+213 |
+    -     if  ctf_params is not None:
+    -         
+    -         ctfs= np.array([generate_ctf(image.shape[1],**ctf_pms) for ctf_pms in ctf_params])
+214 +     if ctf_params is not None:
+215 +         ctfs = np.array(
+216 +             [generate_ctf(image.shape[1], **ctf_pms) for ctf_pms in ctf_params]
+217 +         )
+218 |
+219 |         mask *= ctfs
+    -         
+    -     bp_spec = spec*mask
+220 |
+    -     filt_im = np.array([Fo2Re(x,original_shape) for x in bp_spec])
+221 +     bp_spec = spec * mask
+222 +
+223 +     filt_im = np.array([Fo2Re(x, original_shape) for x in bp_spec])
+224 |     filt_im = np.array([standardise_image(x) for x in filt_im])
+--------------------------------------------------------------------------------
+228 |
+229 +     return filt_im, mask[0].astype(np.float32)
+230 |
+    -     return filt_im, mask[0].astype(np.float32)
+231 |
+--------------------------------------------------------------------------------
+239 |
+240 +
+241 | def normalise(image):
+--------------------------------------------------------------------------------
+249 |     """
+    -  
+250 +
+251 |     mean = np.mean(image)
+252 |     sig = np.std(image)
+253 |     image = (image - mean) / sig
+    -     
+254 +
+255 |     return image
+256 |
+    - def bandpass_mask(image: np.ndarray,
+    -              low: float = np.inf,
+    -              high: float = 0,
+    -              width: int = 5,
+    -              order: int = 20,
+    -              method: str = "butter") -> tuple[np.ndarray, np.ndarray]:
+257 +
+258 + def bandpass_mask(
+259 +     image: np.ndarray,
+260 +     low: float = np.inf,
+261 +     high: float = 0,
+262 +     width: int = 5,
+263 +     order: int = 20,
+264 +     method: str = "butter",
+265 + ) -> tuple[np.ndarray, np.ndarray]:
+266 |     """
+--------------------------------------------------------------------------------
+308 |             if relpos > low:
+    -                 mask[i, j] = np.exp(-(relpos - low) ** 2 / (2 * width ** 2))
+309 +                 mask[i, j] = np.exp(-((relpos - low) ** 2) / (2 * width**2))
+310 |             elif relpos < high:
+    -                 mask[i, j] = np.exp(-(relpos - high) ** 2 / (2 * width ** 2))
+311 +                 mask[i, j] = np.exp(-((relpos - high) ** 2) / (2 * width**2))
+312 |     return mask
+--------------------------------------------------------------------------------
+327 |     """
+    -     centre = [mask.shape[0]//2, mask.shape[1]//2]
+328 +     centre = [mask.shape[0] // 2, mask.shape[1] // 2]
+329 |     x_coord_vec = np.linspace(0, mask.shape[1], mask.shape[1])
+--------------------------------------------------------------------------------
+335 |
+    -     sq = np.sqrt(
+    -             sqs
+    -         )
+    -     bwidth = 2*low
+336 +     sq = np.sqrt(sqs)
+337 +     bwidth = 2 * low
+338 |     bmid = 1
+339 |     if low == np.inf:
+340 +         bwidth = high * 2
+341 |
+    -         bwidth =high*2
+    -
+    -         bmid = mask.shape[0]//2
+342 +         bmid = mask.shape[0] // 2
+343 |
+344 |     elif high > 0:
+345 |         bwidth = low - high
+346 |
+    -         bmid = (low + high)/2
+    -     mask = np.divide(1,np.sqrt(1 + ((sq - (bmid - 1))/(bwidth/2))**(2*order)))
+347 +         bmid = (low + high) / 2
+348 +     mask = np.divide(1, np.sqrt(1 + ((sq - (bmid - 1)) / (bwidth / 2)) ** (2 * order)))
+349 |     return mask
+350 |
+351 +
+352 | def correct_ctf(
+    -         image,
+    -         dfcsu,
+    -         dfcsv,
+    -         angle, 
+    -         pixel_size=1,
+    -         voltage=300,
+    -         spherical_abb=2.7,
+    -         amp_contrast=0.1,
+    -         snr=20,
+    -         method="flip"
+    -         ):
+    -     
+    -     spec=Re2Fo(image)
+353 +     image,
+354 +     dfcsu,
+355 +     dfcsv,
+356 +     angle,
+357 +     pixel_size=1,
+358 +     voltage=300,
+359 +     spherical_abb=2.7,
+360 +     amp_contrast=0.1,
+361 +     snr=20,
+362 +     method="flip",
+363 + ):
+364 +
+365 +     spec = Re2Fo(image)
+366 |
+    -     ctf=generate_ctf(
+367 +     ctf = generate_ctf(
+368 |         spec,
+369 |         dfcsu,
+370 |         dfcsv,
+    -         angle, 
+371 +         angle,
+372 |         pixel_size,
+373 |         voltage,
+374 |         spherical_abb,
+    -         amp_contrast, 
+    -         )
+    -     
+    -     if method=="flip":
+375 +         amp_contrast,
+376 +     )
+377 |
+    -         filt_im = spec*np.sign(ctf)
+378 +     if method == "flip":
+379 +         filt_im = spec * np.sign(ctf)
+380 |
+381 |     else:
+    -         filt_im = (spec*ctf)/(ctf**2 + 1/snr)
+382 +         filt_im = (spec * ctf) / (ctf**2 + 1 / snr)
+383 |
+384 |     filt_im = np.fft.ifftn(np.fft.ifftshift(filt_im)).real
+385 |     filt_im2 = (filt_im - np.min(filt_im)) / np.ptp(filt_im) * 255
+386 |
+    -     return filt_im2,filt_im
+387 +     return filt_im2, filt_im
+388 |
+389 |
+390 | def generate_ctf(
+    -         spec_shape,
+391 +     spec_shape,
+392 +     defocusu,
+393 +     defocusv,
+394 +     defocus_angle,
+395 +     pixel_size=1,
+396 +     voltage=300,
+397 +     spherical_abberation=2.7,
+398 +     amplitude_contrast=0.1,
+399 + ):
+400 +
+401 +     freq_arr = np.arange(-spec_shape / 2, spec_shape / 2) / (pixel_size * spec_shape)
+402 +     x0, x1 = np.meshgrid(freq_arr, freq_arr)
+403 +     freq_arr = np.stack([x0.ravel(), x1.ravel()], axis=1)
+404 +
+405 +     ctf = compute_ctf(
+406 +         freq_arr,
+407 |         defocusu,
+408 |         defocusv,
+    -         defocus_angle, 
+    -         pixel_size=1,
+    -         voltage=300,
+    -         spherical_abberation=2.7,
+    -         amplitude_contrast=0.1, 
+    -         ):
+409 +         defocus_angle,
+410 +         voltage,
+411 +         spherical_abberation,
+412 +         amplitude_contrast,
+413 +     )
+414 |
+415 +     ctf = ctf.reshape((spec_shape, spec_shape))
+416 +     return ctf
+417 |
+    -     freq_arr = np.arange(-spec_shape/2,spec_shape/2)/(pixel_size*spec_shape)
+    -     x0, x1 = np.meshgrid(freq_arr,freq_arr)
+    -     freq_arr = np.stack([x0.ravel(),x1.ravel()],axis=1)
+    -
+    -     ctf = compute_ctf(freq_arr,
+    -                     defocusu,
+    -                     defocusv,
+    -                     defocus_angle,
+    -                     voltage,
+    -                     spherical_abberation,
+    -                     amplitude_contrast)
+    -
+    -
+    -
+    -     ctf=ctf.reshape((spec_shape,spec_shape))
+    -     return ctf
+418 |
+--------------------------------------------------------------------------------
+461 |     gamma = (
+    -         2 * np.pi * (-0.5 * df * lam * s2 + 0.25 * cs * lam**3 * s2**2)
+    -         - phase_shift
+462 +         2 * np.pi * (-0.5 * df * lam * s2 + 0.25 * cs * lam**3 * s2**2) - phase_shift
+463 |     )
+--------------------------------------------------------------------------------
+471 |
+472 +
+473 | def calculate_snr(image):
+474 |
+    -     return np.mean(image)/np.std(get_image_outer(image))
+475 +     return np.mean(image) / np.std(get_image_outer(image))
+476 |
+477 |
+    - def recentre_image(images,part_locs, optics):
+478 + def recentre_image(images, part_locs, optics):
+479 |
+480 |     centered_images = np.zeros(images.shape)
+481 |
+    -     for i,image in enumerate(images):
+    -
+    -         x_offset = np.round(part_locs.loc[i,'rlnOriginXAngst']/optics.loc[0,'rlnImagePixelSize']).astype(int)
+    -         y_offset = np.round(part_locs.loc[i,'rlnOriginYAngst']/optics.loc[0,'rlnImagePixelSize']).astype(int)
+    -
+482 +     for i, image in enumerate(images):
+483 +         x_offset = np.round(
+484 +             part_locs.loc[i, "rlnOriginXAngst"] / optics.loc[0, "rlnImagePixelSize"]
+485 +         ).astype(int)
+486 +         y_offset = np.round(
+487 +             part_locs.loc[i, "rlnOriginYAngst"] / optics.loc[0, "rlnImagePixelSize"]
+488 +         ).astype(int)
+489 |
+490 |         if x_offset > 0:
+    -             im2 = np.pad(image, ((x_offset, 0), (0, 0)), mode='constant')
+    -             im2 = im2[:image.shape[0]-x_offset, :]
+491 +             im2 = np.pad(image, ((x_offset, 0), (0, 0)), mode="constant")
+492 +             im2 = im2[: image.shape[0] - x_offset, :]
+493 |         else:
+    -             im2 = np.pad(image, ((0, -x_offset), (0, 0)), mode='constant')
+494 +             im2 = np.pad(image, ((0, -x_offset), (0, 0)), mode="constant")
+495 |             im2 = im2[-x_offset:, :]
+496 |
+497 |         if y_offset > 0:
+    -             im3 = np.pad(im2, ((0, 0), (y_offset, 0)), mode='constant')
+    -             im3 = im3[:, :image.shape[0]-y_offset]
+498 +             im3 = np.pad(im2, ((0, 0), (y_offset, 0)), mode="constant")
+499 +             im3 = im3[:, : image.shape[0] - y_offset]
+500 |
+501 |         else:
+    -             im3 = np.pad(im2, ((0, 0), (0, -y_offset)), mode='constant')
+502 +             im3 = np.pad(im2, ((0, 0), (0, -y_offset)), mode="constant")
+503 |             im3 = im3[:, -y_offset:]
+--------------------------------------------------------------------------------
+512 |     center = np.array(data.shape) // 2
+    -     r = np.sqrt((x - center[1])**2 + (y - center[0])**2)
+513 +     r = np.sqrt((x - center[1]) ** 2 + (y - center[0]) ** 2)
+514 |     r = r.astype(int)
+--------------------------------------------------------------------------------
+519 |     radial_profile = tbin / nr
+    -     
+520 +
+521 |     # Map the 1D profile back to a 2D image
+522 |     radial_map = radial_profile[r]
+523 |
+    -     return radial_map
+524 +     return radial_map
+    |
+
+unformatted: File would be reformatted
+   --> tests/test_log.py:11:1
+    |
+10  | class LogTest(unittest.TestCase):
+    -
+    -
+11  |     def setUp(self):
+--------------------------------------------------------------------------------
+16  |
+    -         self.confile_legacy = join(dirname(experiments.__file__), "Configs/46lLtH_legacy.json")
+    -         
+17  +         self.confile_legacy = join(
+18  +             dirname(experiments.__file__), "Configs/46lLtH_legacy.json"
+19  +         )
+20  +
+21  |         self.confile_missing_path = join(
+    -             dirname(experiments.__file__),
+    -             "Configs/config_missing_dpath.json")
+22  +             dirname(experiments.__file__), "Configs/config_missing_dpath.json"
+23  +         )
+24  |         self.confile_wrong_type = join(
+    -             dirname(experiments.__file__),
+    -             "Configs/config_wrong_type.json")
+25  +             dirname(experiments.__file__), "Configs/config_wrong_type.json"
+26  +         )
+27  |
+--------------------------------------------------------------------------------
+41  |             "clusters": 3,
+    -             "gpu":True,
+    -             "save_model": False
+    -             }
+    -         
+42  +             "gpu": True,
+43  +             "save_model": False,
+44  +         }
+45  +
+46  |         self.config = Config(**config_data)
+47  |
+48  |         self.default_config = Config()
+49  |
+    -         self.image_path = join(dirname(datasets.__file__), 
+    -                                "000_2cg9_particles_100.mrcs")
+    -         
+    -         self.sino_path = join(dirname(datasets.__file__), 
+    -                                "000_2cg9_sinograms_100.mrcs")
+50  +         self.image_path = join(
+51  +             dirname(datasets.__file__), "000_2cg9_particles_100.mrcs"
+52  +         )
+53  +
+54  +         self.sino_path = join(dirname(datasets.__file__), "000_2cg9_sinograms_100.mrcs")
+55  |
+56  |     def test_validate_config(self):
+57  |
+    -         data = load_config(
+    -             self.confile
+    -         )
+58  +         data = load_config(self.confile)
+59  |
+60  |         config_data = self.config
+61  |
+62  |         self.assertEqual(
+    -             len(data.model_dump().items()), len(self.default_config.model_dump().items())
+63  +             len(data.model_dump().items()),
+64  +             len(self.default_config.model_dump().items()),
+65  |         )
+66  |
+    -         self.assertEqual(data.model_dump(),config_data.model_dump())
+67  +         self.assertEqual(data.model_dump(), config_data.model_dump())
+68  |
+69  |     def test_validate_config_legacy(self):
+70  |
+    -         data = load_config(
+    -             self.confile_legacy
+    -         )
+71  +         data = load_config(self.confile_legacy)
+72  |
+73  |         config_data = self.config
+74  |
+75  |         self.assertEqual(
+    -             len(data.model_dump().items()), len(self.default_config.model_dump().items())
+76  +             len(data.model_dump().items()),
+77  +             len(self.default_config.model_dump().items()),
+78  |         )
+    -
+    -         self.assertEqual(data.model_dump(),config_data.model_dump())
+79  |
+80  +         self.assertEqual(data.model_dump(), config_data.model_dump())
+81  |
+--------------------------------------------------------------------------------
+92  |             load_config(self.confile_wrong_type)
+    -             
+93  +
+94  |     def test_write_config_file(self):
+95  |
+    -     
+96  |         os.chdir(self.temp_dir.name)
+97  |
+    -         store_config(self.config,"test")
+98  +         store_config(self.config, "test")
+99  |
+    -         files = glob(
+    -             f"{self.temp_dir.name}/Configs/*"
+    -         )
+100 +         files = glob(f"{self.temp_dir.name}/Configs/*")
+101 |
+--------------------------------------------------------------------------------
+105 |
+    -         self.assertEqual(data_from_output.model_dump().items(), 
+    -                          self.config.model_dump().items())
+106 +         self.assertEqual(
+107 +             data_from_output.model_dump().items(), self.config.model_dump().items()
+108 +         )
+109 +
+110 +
+111 | """
+--------------------------------------------------------------------------------
+128 | """
+    -
+    -
+    |
+
+unformatted: File would be reformatted
+  --> tests/test_sinogram_input.py:16:1
+   |
+15 | class SinogramInputTest(unittest.TestCase):
+   -
+16 |     def setUp(self):
+   -         
+   -         self.orig_image = mf.read(join(dirname(datasets.__file__), "000_2cg9_particles_100.mrcs"))
+   -
+   -         self.sino= mf.read(join(dirname(datasets.__file__), 
+   -                                "000_2cg9_sinograms_100.mrcs"))
+17 |
+18 +         self.orig_image = mf.read(
+19 +             join(dirname(datasets.__file__), "000_2cg9_particles_100.mrcs")
+20 +         )
+21 |
+22 +         self.sino = mf.read(
+23 +             join(dirname(datasets.__file__), "000_2cg9_sinograms_100.mrcs")
+24 +         )
+25 |
+--------------------------------------------------------------------------------
+39 |             "clusters": 3,
+   -             "gpu":True,
+   -             "save_model": False
+   -             }
+40 +             "gpu": True,
+41 +             "save_model": False,
+42 +         }
+43 |
+--------------------------------------------------------------------------------
+48 |
+   -         sinogram,_ = preprocess(self.orig_image, self.config, self.orig_image.shape[0],rng=self.rng)
+49 +         sinogram, _ = preprocess(
+50 +             self.orig_image, self.config, self.orig_image.shape[0], rng=self.rng
+51 +         )
+52 |
+53 |         npt.assert_array_equal(self.sino.shape, sinogram.shape)
+54 |         npt.assert_array_almost_equal(self.sino, sinogram.astype(np.float32))
+   -
+   -     
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_spectral.py:14:1
+   |
+13 | class SpectralTest(unittest.TestCase):
+14 +     def setUp(self):
+15 |
+   -     def setUp(self):
+   -         
+   -         self.orig_image = mf.read(join(dirname(datasets.__file__), "000_2cg9_particles_100.mrcs"))
+16 +         self.orig_image = mf.read(
+17 +             join(dirname(datasets.__file__), "000_2cg9_particles_100.mrcs")
+18 +         )
+19 |
+   -         self.butter_filt = mf.read(join(dirname(datasets.__file__), "000_2cg9_l10_h50_butter.mrc"))
+20 +         self.butter_filt = mf.read(
+21 +             join(dirname(datasets.__file__), "000_2cg9_l10_h50_butter.mrc")
+22 +         )
+23 |
+   -         self.gauss_filt = mf.read(join(dirname(datasets.__file__), "000_2cg9_l10_h50_gauss.mrc"))
+24 +         self.gauss_filt = mf.read(
+25 +             join(dirname(datasets.__file__), "000_2cg9_l10_h50_gauss.mrc")
+26 +         )
+27 |
+   -         self.butter_mask = mf.read(join(dirname(datasets.__file__), "l10_h50_butter_mask.mrc"))
+28 +         self.butter_mask = mf.read(
+29 +             join(dirname(datasets.__file__), "l10_h50_butter_mask.mrc")
+30 +         )
+31 |
+   -         self.gauss_mask = mf.read(join(dirname(datasets.__file__), "l10_h50_gauss_mask.mrc"))
+32 +         self.gauss_mask = mf.read(
+33 +             join(dirname(datasets.__file__), "l10_h50_gauss_mask.mrc")
+34 +         )
+35 |
+--------------------------------------------------------------------------------
+39 |         self.highpass = 50
+   -
+40 |
+41 |     def test_butter_filter(self):
+42 |
+   -         filt_image, filt_mask = filter_image(self.orig_image, low = self.lowpass,high = self.highpass)
+43 +         filt_image, filt_mask = filter_image(
+44 +             self.orig_image, low=self.lowpass, high=self.highpass
+45 +         )
+46 |
+47 |         npt.assert_array_equal(self.butter_mask, filt_mask)
+   -         npt.assert_array_equal(self.butter_filt,filt_image)
+   -
+   -   
+48 +         npt.assert_array_equal(self.butter_filt, filt_image)
+49 |
+50 |     def test_gauss_filter(self):
+51 |
+   -         filt_image, filt_mask = filter_image(self.orig_image, low = self.lowpass, high = self.highpass,
+   -                                                    method = "gauss")
+52 +         filt_image, filt_mask = filter_image(
+53 +             self.orig_image, low=self.lowpass, high=self.highpass, method="gauss"
+54 +         )
+55 |
+56 |         npt.assert_array_equal(self.gauss_mask, filt_mask)
+57 |
+   -         npt.assert_array_equal(self.gauss_filt,filt_image)
+   -
+   -
+   -
+   -
+   -
+   -
+   -     
+   -
+58 +         npt.assert_array_equal(self.gauss_filt, filt_image)
+   |
+
+17 files would be reformatted, 10 files already formatted

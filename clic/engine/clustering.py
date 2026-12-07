@@ -21,18 +21,19 @@ The clusters prior to a large merge should be analysed further.
 A dendrogram is made to display clustering.
 Dendrogram is cut to produce clusters.
 """
-import os
-import math
+
 import collections
+import math
+import os
 from itertools import permutations
 
-import numpy as np
-from sklearn.metrics.pairwise import euclidean_distances as eucl_dist
 import matplotlib.pyplot as plt
-from scipy import stats 
-from scipy.cluster.hierarchy import  fcluster
+import numpy as np
 from numba import cuda
-from sklearn.cluster import DBSCAN, HDBSCAN,OPTICS
+from scipy import stats
+from scipy.cluster.hierarchy import fcluster
+from sklearn.cluster import HDBSCAN, OPTICS
+from sklearn.metrics.pairwise import euclidean_distances as eucl_dist
 
 from clic.inout.star_writer import end_write, update_data
 from clic.log import Config
@@ -51,7 +52,7 @@ def initial_dict(lines, num):
     """
     per_sino = lines.shape[0] // num  # How many single lines per sino
     # Put each line in an initial cluster
-    cluster_dict = {i: lines[per_sino*i:per_sino*(i+1)] for i in range(num)}
+    cluster_dict = {i: lines[per_sino * i : per_sino * (i + 1)] for i in range(num)}
     return cluster_dict
 
 
@@ -63,17 +64,16 @@ def plot_hist(dists, name):
         dists (np.ndarray): Array of distances.
         name (tuple): Tuple of cluster indices.
     """
-    if name[0] < 5:
-        if name[1] < 5:
-            # Get histogram
-            hist, bins = np.histogram(dists, bins=100)
-            hist = hist[1:]
-            bins = bins[1:]
+    if name[0] < 5 and name[1] < 5:
+        # Get histogram
+        hist, bins = np.histogram(dists, bins=100)
+        hist = hist[1:]
+        bins = bins[1:]
 
-            # Plot
-            width = 0.7 * (bins[1] - bins[0])
-            center = (bins[:-1] + bins[1:]) / 2
-            plt.bar(center, hist, align='center', width=width)
+        # Plot
+        width = 0.7 * (bins[1] - bins[0])
+        center = (bins[:-1] + bins[1:]) / 2
+        plt.bar(center, hist, align="center", width=width)
 
 
 def cap_cluster(cl):
@@ -89,8 +89,8 @@ def cap_cluster(cl):
     n = 400
     len_cl = np.shape(cl)[0]
 
-    if len_cl >= n*120:  # For speed up and save mem.
-        rand_selection = np.random.randint(0, len_cl, n*120)
+    if len_cl >= n * 120:  # For speed up and save mem.
+        rand_selection = np.random.randint(0, len_cl, n * 120)
         cl = cl[rand_selection]
     return cl
 
@@ -113,7 +113,7 @@ def find_score(cl_x, cl_y):
     paired_dists = eucl_dist(cl_x, cl_y)
     paired_dists = paired_dists.ravel()
 
-    dists = (1/(1+paired_dists))**30
+    dists = (1 / (1 + paired_dists)) ** 30
 
     score = np.mean(dists)
     return score
@@ -127,14 +127,13 @@ def dist_hist(cl_x):
         cl_x (np.ndarray): Cluster array.
     """
     plt.figure(176)
-    plt.title(f'{np.shape(cl_x)}')
+    plt.title(f"{np.shape(cl_x)}")
     paired_dists = eucl_dist(cl_x, cl_x)
-    plt.hist(paired_dists.ravel(), bins='auto')
+    plt.hist(paired_dists.ravel(), bins="auto")
     plt.show()
 
 
 def find_scoretable(cluster_dict, cluster_labels):
-
     """
     Computes a score table for all pairs of clusters.
     For each pair of clusters, this function calculates a score
@@ -166,7 +165,7 @@ def find_scoretable(cluster_dict, cluster_labels):
 
 
 @cuda.jit
-def find_sctbl_cuda(a,b, d):
+def find_sctbl_cuda(a, b, d):
     """
     Compute the score table using CUDA for acceleration.
 
@@ -188,13 +187,13 @@ def find_sctbl_cuda(a,b, d):
                 l2 = cl_y[iter2]
                 # find eucl dist
                 dist = 0
-                for x,l in enumerate(l1):
-                    dist += (l - l2[x])**2
+                for x, l in enumerate(l1):
+                    dist += (l - l2[x]) ** 2
                 dist = math.sqrt(dist)
 
-                if b.ndim>1:
-                    b[i,j,iter1,iter2] = dist
-                tot_score += 1/dist
+                if b.ndim > 1:
+                    b[i, j, iter1, iter2] = dist
+                tot_score += 1 / dist
         a[i, j] = tot_score
 
 
@@ -220,9 +219,9 @@ def update_scoretable(scoretable, a, b, num_clusters):
         y = b
     # clear rows in order to update
     scoretable = np.delete(scoretable, x, 0)
-    scoretable = np.delete(scoretable, y-1, 0)
+    scoretable = np.delete(scoretable, y - 1, 0)
     scoretable = np.delete(scoretable, x, 1)
-    scoretable = np.delete(scoretable, y-1, 1)
+    scoretable = np.delete(scoretable, y - 1, 1)
     scoretable_e = np.zeros((num_clusters, num_clusters))
     # fill top left with original scoretable missing new entry
     scoretable_e[:-1, :-1] = scoretable
@@ -297,7 +296,7 @@ def update_scores_quick(cluster_dict, pointsab, pointsp, scoretable):
     scoretable = scoretable_e
 
     a, b = pointsab  # ind of score table max
-    p0, p1 = pointsp # cl labels for merging groups
+    p0, p1 = pointsp  # cl labels for merging groups
     cl_x = cluster_dict[p0]
     len_x = np.shape(cl_x)[0]
     cl_y = cluster_dict[p1]
@@ -321,9 +320,9 @@ def update_scores_quick(cluster_dict, pointsab, pointsp, scoretable):
         y = b
     # clear rows in order to update
     scoretable = np.delete(scoretable, x, 0)
-    scoretable = np.delete(scoretable, y-1, 0)
+    scoretable = np.delete(scoretable, y - 1, 0)
     scoretable = np.delete(scoretable, x, 1)
-    scoretable = np.delete(scoretable, y-1, 1)
+    scoretable = np.delete(scoretable, y - 1, 1)
     return scoretable
 
 
@@ -341,36 +340,29 @@ def update_cl(cluster_dict, scoretable, cluster_labels, z, z_corr):
     Returns:
         tuple: Updated (cluster_dict, scoretable, cluster_labels, paired, z, z_corr, score_inv)
     """
-    
+
     score = np.max(scoretable)
     a, b = np.where(scoretable == score)
     if len(a) > 1:  # only take one entry
         a = a[0]
         b = b[0]
 
-
     paired = (cluster_labels[int(a)], cluster_labels[int(b)])
     p0 = np.min(paired)  # By convention new group name is lowest of two
     p1 = np.max(paired)
 
     cluster_labels = update_clusterlabels(cluster_labels, p0, p1)
-    scoretable = update_scores_quick(
-        cluster_dict, (a, b), paired,
-        scoretable
-        )
+    scoretable = update_scores_quick(cluster_dict, (a, b), paired, scoretable)
 
     # update cluster dict
-    new_group = np.concatenate((cluster_dict[p0],
-                                cluster_dict[p1]))
+    new_group = np.concatenate((cluster_dict[p0], cluster_dict[p1]))
     cluster_dict[p0] = new_group
 
-
-
     # Dendrogram update
-    z.append([z_corr[p0], z_corr[p1], 1/score, 0])
+    z.append([z_corr[p0], z_corr[p1], 1 / score, 0])
     z_corr[p0] = np.max(z_corr) + 1
 
-    return cluster_dict, scoretable, cluster_labels, paired, z, z_corr, 1/score
+    return cluster_dict, scoretable, cluster_labels, paired, z, z_corr, 1 / score
 
 
 def print_clusters_all(num, all_paired):
@@ -423,7 +415,7 @@ def print_clusters(clusters, count, large_merges, paired, config, z_score):
     count1 = count[c1]
     count2 = count[c2]
     merge_size = min(count1, count2)
-    if merge_size > 0.1*config.num:
+    if merge_size > 0.1 * config.num:
         large_merges.append([c1, c2, count1, count2, z_score])
 
     # update clusters by merging two
@@ -438,6 +430,7 @@ def print_clusters(clusters, count, large_merges, paired, config, z_score):
     cl = clusters
     return cl, clusters, count, large_merges
 
+
 def center_sctble(scoretable):
     """
     Normalize the score table by its mean.
@@ -450,40 +443,44 @@ def center_sctble(scoretable):
         np.ndarray: Normalized score table.
     """
     mean = np.mean(scoretable)
-    scoretable = scoretable/mean
+    scoretable = scoretable / mean
     return scoretable
 
-def clustering_unknown(lines: np.ndarray,config:Config, centroids: bool = True):
-    
+
+def clustering_unknown(lines: np.ndarray, config: Config, centroids: bool = True):
+
     if config.cluster_method == "optics":
-        model = OPTICS(min_cluster_size=int(0.05*config.num))
+        model = OPTICS(min_cluster_size=int(0.05 * config.num))
 
     elif config.cluster_method == "hdbscan":
-        model = HDBSCAN(copy=True, min_cluster_size=int(0.05*config.num))
+        model = HDBSCAN(copy=True, min_cluster_size=int(0.05 * config.num))
 
     if centroids:
         sinos = np.reshape(
-            np.ascontiguousarray(lines),
-            (config.num, config.lines, config.comps))
-        sinos = np.mean(sinos,axis=1)
+            np.ascontiguousarray(lines), (config.num, config.lines, config.comps)
+        )
+        sinos = np.mean(sinos, axis=1)
         model.fit(sinos)
 
         clusters = model.labels_
     else:
         model.fit(lines)
-        line_clusters=np.reshape(np.ascontiguousarray(model.labels_),
-                                 (config.num, config.lines))
+        line_clusters = np.reshape(
+            np.ascontiguousarray(model.labels_), (config.num, config.lines)
+        )
         clusters = stats.mode(line_clusters, axis=1).mode
     num_clusters = len(list(set(clusters)))
 
     return clusters, num_clusters
 
-def get_centroids(line_data: np.ndarray,nlines:int) -> np.ndarray:
+
+def get_centroids(line_data: np.ndarray, nlines: int) -> np.ndarray:
     sinodata = np.reshape(
-                np.ascontiguousarray(line_data),
-                (int(line_data.shape[0]/nlines), nlines, line_data.shape[-1]))
-    
-    return np.mean(sinodata,axis=1)
+        np.ascontiguousarray(line_data),
+        (int(line_data.shape[0] / nlines), nlines, line_data.shape[-1]),
+    )
+
+    return np.mean(sinodata, axis=1)
 
 
 def clustering_main(lines, config, clic_dir, ids):
@@ -501,37 +498,40 @@ def clustering_main(lines, config, clic_dir, ids):
         else None.
     """
     if config.clusters is None:
+        return clustering_unknown(lines, config, centroids=False)
 
-        return clustering_unknown(lines, config,centroids=False)
-    
     cl_labels = list(range(config.num))
     cl_dict = initial_dict(lines, config.num)
     if config.gpu:
-        print('smae')
+        print("smae")
         print(lines.shape)
         sinos = np.reshape(
-            np.ascontiguousarray(lines),
-            (config.num, config.lines, config.comps[-1]))
+            np.ascontiguousarray(lines), (config.num, config.lines, config.comps[-1])
+        )
         scoretable = np.zeros((config.num, config.num), dtype=np.float32)
         disttable = np.array([])
-        
+
         save_dists = False
 
         if save_dists:
-
-            disttable = np.zeros((config.num, config.num, sinos.shape[1],sinos.shape[1]), dtype=np.float32)
+            disttable = np.zeros(
+                (config.num, config.num, sinos.shape[1], sinos.shape[1]),
+                dtype=np.float32,
+            )
 
         # data to device
         d_sinos = cuda.to_device(sinos)
         d_scoretable = cuda.to_device(scoretable)
         d_disttable = cuda.to_device(disttable)
-        
+
         # Set up enough threads for kernel
         threadsperblock = (32, 32)
         blockspergrid_x = (config.num + threadsperblock[0]) // threadsperblock[0]
         blockspergrid_y = (config.num + threadsperblock[1]) // threadsperblock[1]
         blockspergrid = (blockspergrid_x, blockspergrid_y)
-        find_sctbl_cuda[blockspergrid, threadsperblock](d_scoretable, d_disttable, d_sinos)
+        find_sctbl_cuda[blockspergrid, threadsperblock](
+            d_scoretable, d_disttable, d_sinos
+        )
         scoretable = d_scoretable.copy_to_host()
         disttable = d_disttable.copy_to_host()
 
@@ -539,7 +539,7 @@ def clustering_main(lines, config, clic_dir, ids):
         scoretable = find_scoretable(cl_dict, cl_labels)  # old method
 
     if disttable is not None:
-        np.save(f"{clic_dir}/disttable.npy",disttable)
+        np.save(f"{clic_dir}/disttable.npy", disttable)
     # Normalize scoretable
     scoretable = center_sctble(scoretable)
     # print(f"   sctable time: {(time.time() - timer_sc_tbl)}")
@@ -548,31 +548,32 @@ def clustering_main(lines, config, clic_dir, ids):
     z_corr = list(range(config.num))
     tags = []
     z_score_list = []  # tags for star file
-    table = np.ndarray((config.num, config.num -1), dtype=object)
-
+    table = np.ndarray((config.num, config.num - 1), dtype=object)
 
     for i in range(config.num - 1):
-        cl_dict, scoretable, cl_labels, paired, z, z_corr, z_score = update_cl(cl_dict, scoretable,
-                                                                      cl_labels, z, z_corr)
+        cl_dict, scoretable, cl_labels, paired, z, z_corr, z_score = update_cl(
+            cl_dict, scoretable, cl_labels, z, z_corr
+        )
         all_paired.append(paired)
 
         if i == 0:  # First pass
             clusters = np.array(list(range(config.num)))
             count = {x: 1 for x in range(config.num)}
             cl, clusters, count, large_merges = print_clusters(
-                clusters, count, [], paired, config, z_score)
+                clusters, count, [], paired, config, z_score
+            )
         else:
             cl, clusters, count, large_merges = print_clusters(
-                clusters, count, large_merges, paired, config, z_score)
+                clusters, count, large_merges, paired, config, z_score
+            )
 
-        z_score_list.append(f'{z_score}')
-        
+        z_score_list.append(f"{z_score}")
+
         tags, table = update_data(tags, cl, table, i)
 
     end_write(tags, table, z_score_list, clic_dir, ids)
 
     np.save(f"{clic_dir}/large_merges", np.asarray(large_merges))
-
 
     if config.clusters is not None:
         current_cl = -1
@@ -582,20 +583,22 @@ def clustering_main(lines, config, clic_dir, ids):
         while current_cl != num_clusters:
             if runs > 100:
                 print("Cannot exclude anomalies, Look at clustering of dendrogram")
-                auto_cl = fcluster(z, t=num_clusters, criterion='maxclust') - 1
+                auto_cl = fcluster(z, t=num_clusters, criterion="maxclust") - 1
                 current_cl = num_clusters
                 continue
             if current_cl > num_clusters or current_cl == 0:
                 t = 1.1 * t
             elif current_cl < num_clusters:
                 t = 0.95 * t
-            auto_cl = fcluster(z, t=t, criterion='distance') - 1
+            auto_cl = fcluster(z, t=t, criterion="distance") - 1
             cl_freq = collections.Counter(auto_cl)
-            current_cl = sum(1 if cl_freq[cl] > int(0.05*config.num) else 0 for cl in cl_freq)
+            current_cl = sum(
+                1 if cl_freq[cl] > int(0.05 * config.num) else 0 for cl in cl_freq
+            )
             runs += 1
 
-        return auto_cl,current_cl
-    
+        return auto_cl, current_cl
+
 
 def score_bins(gt, exp, config):
     """
@@ -611,12 +614,12 @@ def score_bins(gt, exp, config):
     """
     num_clusters = config.clusters
     perm = permutations(range(num_clusters))
-    assert(len(gt) == len(exp))
+    assert len(gt) == len(exp)
     scores = []
     for p in perm:
         score = 0
         score_no_class = 0
-        for i,_ in enumerate(gt):
+        for i, _ in enumerate(gt):
             unshift_c = gt[i]
             shift_c = p[unshift_c]
             if shift_c == exp[i]:
@@ -624,7 +627,7 @@ def score_bins(gt, exp, config):
             if exp[i] == -1:
                 score_no_class += 1
         scores.append(score)
-    return (max(scores)/len(gt), score_no_class/len(gt))
+    return (max(scores) / len(gt), score_no_class / len(gt))
 
 
 def ids_to_int(ids):

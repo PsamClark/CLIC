@@ -21,7 +21,7 @@ Dependencies:
     - itertools
     - min_matrix.align_batches, min_matrix.make_line
 """
-from typing import Union,Tuple,List
+
 from itertools import permutations
 
 import numpy as np
@@ -51,20 +51,19 @@ def cluster_accuracy(cc_piv: pd.DataFrame) -> float:
     if cc_piv.index[0] == -1:
         cc_vals = cc_vals[1:]
     if cc_vals.shape[0] < cc_vals.shape[1]:
-        cc_vals=cc_vals.T
-    perms = permutations(np.arange(len(cc_vals)),cc_vals.shape[1])
+        cc_vals = cc_vals.T
+    perms = permutations(np.arange(len(cc_vals)), cc_vals.shape[1])
     stored_count = 0
     for pp in perms:
-        count = sum(cc_vals[pp[i],i] for i in range(len(pp)))
+        count = sum(cc_vals[pp[i], i] for i in range(len(pp)))
         stored_count = max(stored_count, count)
 
     correct = stored_count / float(total) * 100
-    if correct < (100/classes):
-        correct = (100/classes)
+    correct = max(correct, 100 / classes)
     return correct
 
 
-def optimize_clustering(clic_exp: str, dir = None) -> pd.DataFrame:
+def optimize_clustering(clic_exp: str, dir=None) -> pd.DataFrame:
     """
     Align clustering results and format them into a pivot table.
 
@@ -83,14 +82,13 @@ def optimize_clustering(clic_exp: str, dir = None) -> pd.DataFrame:
     except:
         print("No data found!")
         return None
-   
+
     aligned_matrix = align_batches(data)
     all_classes = make_line(aligned_matrix)
 
     with open(f"{mpath}/particle_ids.txt", "r") as f:
-        ids = [line.split('/')[-1][:4] for line in f.readlines()]
-    ids = ids[:len(all_classes)]
-
+        ids = [line.split("/")[-1][:4] for line in f]
+    ids = ids[: len(all_classes)]
 
     fmt_classes = pd.DataFrame({"id": ids, "class": all_classes})
     class_counts = fmt_classes.groupby(["id", "class"])["class"].agg("count")
@@ -99,7 +97,7 @@ def optimize_clustering(clic_exp: str, dir = None) -> pd.DataFrame:
     return cc_piv.astype(int)
 
 
-def score_clustering(exp_id: Union[str, int], dir = None) -> float:
+def score_clustering(exp_id: str | int, dir=None) -> float:
     """
     Calculate clustering score for a given experiment.
 
@@ -109,10 +107,10 @@ def score_clustering(exp_id: Union[str, int], dir = None) -> float:
     Returns:
         Accuracy score as a float.
     """
-    return cluster_accuracy(optimize_clustering(f"exp_{exp_id}",dir = dir))
+    return cluster_accuracy(optimize_clustering(f"exp_{exp_id}", dir=dir))
 
 
-def plot_clustering(exp_id: Union[str, int], dir = None) -> sns.heatmap:
+def plot_clustering(exp_id: str | int, dir=None) -> sns.heatmap:
     """
     Plot clustering heatmap for a given experiment.
 
@@ -123,13 +121,11 @@ def plot_clustering(exp_id: Union[str, int], dir = None) -> sns.heatmap:
         None
     """
     return sns.heatmap(
-        optimize_clustering(exp_id,dir = dir),
-        annot=True,
-        fmt="d",
-        cbar=False
+        optimize_clustering(exp_id, dir=dir), annot=True, fmt="d", cbar=False
     )
 
-def get_stats(group_lines: np.ndarray) -> Tuple[float, float]:
+
+def get_stats(group_lines: np.ndarray) -> tuple[float, float]:
     """
     Compute mean and standard deviation of Euclidean distances between all unique line pairs.
 
@@ -150,8 +146,8 @@ def get_stats(group_lines: np.ndarray) -> Tuple[float, float]:
     mean = np.mean(eucl_dists)
     std = np.std(eucl_dists)
 
-    print('mean: ', mean)
-    print('std: ', std)
+    print("mean: ", mean)
+    print("std: ", std)
     return mean, std
 
 
@@ -173,8 +169,9 @@ def rand_stats(all_lines: np.ndarray, n_rand: int = 100) -> np.ndarray:
     return r_lines
 
 
-def get_discrete_lines(lines: np.ndarray, th_lines: List[Tuple[int, float]],
-                       r: float, theta: float) -> np.ndarray:
+def get_discrete_lines(
+    lines: np.ndarray, th_lines: list[tuple[int, float]], r: float, theta: float
+) -> np.ndarray:
     """
     Extract discrete lines from sinograms within a radius around theoretical positions.
 

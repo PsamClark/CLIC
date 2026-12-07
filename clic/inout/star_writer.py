@@ -11,15 +11,12 @@ Functions:
     - update: Legacy method for updating STAR files (slower, kept for compatibility).
 """
 
-import time
-from typing import List, Tuple 
-import gemmi
-import starfile
-import pandas as pd
 import numpy as np
+import pandas as pd
+import starfile
 
 
-def create(ids: List[str], optics, clic_dir: str) -> None:
+def create(ids: list[str], optics, clic_dir: str) -> None:
     """
     Create initial STAR file with particle IDs and image names.
 
@@ -32,19 +29,14 @@ def create(ids: List[str], optics, clic_dir: str) -> None:
     """
     file_name = f"{clic_dir}/particles.star"
     if isinstance(ids, list):
-
-        starfile.write({
-            'particles':pd.DataFrame(
-            {
-                'rlnImageName': ids
-            })}, file_name
-        )
+        starfile.write({"particles": pd.DataFrame({"rlnImageName": ids})}, file_name)
     else:
-        starfile.write({'optics': optics,'particles':ids}, file_name)
+        starfile.write({"optics": optics, "particles": ids}, file_name)
 
 
-def update_data(tags: List[str], labels: List[str], table: List[List[str]], it: int
-                ) -> Tuple[List[str], List[List[str]]]:
+def update_data(
+    tags: list[str], labels: list[str], table: list[list[str]], it: int
+) -> tuple[list[str], list[list[str]]]:
     """
     Update tags and table with new iteration labels.
 
@@ -57,14 +49,19 @@ def update_data(tags: List[str], labels: List[str], table: List[List[str]], it: 
     Returns:
         Updated (tags, table).
     """
-    tags.append(f'_it{it}')
+    tags.append(f"_it{it}")
     for i, row in enumerate(table):
-        row[it] = f'{labels[i]}'
+        row[it] = f"{labels[i]}"
     return tags, table
 
 
-def end_write(tags: List[str], table: List[List[str]],
-              z_score_list: List[str], clic_dir: str, ids: List[str]) -> None:
+def end_write(
+    tags: list[str],
+    table: list[list[str]],
+    z_score_list: list[str],
+    clic_dir: str,
+    ids: list[str],
+) -> None:
     """
     Write final STAR file with all iteration data and z-scores.
 
@@ -75,17 +72,13 @@ def end_write(tags: List[str], table: List[List[str]],
         clic_dir: Output directory.
         ids: List of image identifiers.
     """
-    if isinstance(ids,pd.DataFrame):
-        ids=ids['rlnImageName']
+    if isinstance(ids, pd.DataFrame):
+        ids = ids["rlnImageName"]
 
+    table = np.insert(table, 0, z_score_list, axis=0)
+    cluster_table = pd.DataFrame(table, columns=tags)
 
-    table = np.insert(table,0,z_score_list,axis=0)
-    cluster_table = pd.DataFrame(table , columns=tags)
+    cluster_table["rlnID"] = np.insert(np.arange(len(ids)), 0, 0)
 
-
-    cluster_table['rlnID'] = np.insert(np.arange(len(ids)), 0, 0)
-
-    cluster_table['rlnImageName'] = np.insert(ids,0,'z_score')
-    starfile.write({'particles': cluster_table}, f'{clic_dir}/particles_CLIC.star')
-
-
+    cluster_table["rlnImageName"] = np.insert(ids, 0, "z_score")
+    starfile.write({"particles": cluster_table}, f"{clic_dir}/particles_CLIC.star")

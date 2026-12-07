@@ -1,0 +1,22 @@
+E722 Do not use bare `except`
+  --> clic/analysis/metrics.py:81:5
+   |
+79 |     try:
+80 |         data = np.load(f"{mpath}/cluster_matrix.npy")
+81 |     except:
+   |     ^^^^^^
+82 |         print("No data found!")
+83 |         return None
+   |
+
+TRY002 Create your own exception
+   --> clic/main.py:148:15
+    |
+147 |     if config.model == "PCA+UMAP" and len(config.comps) == 1:
+148 |         raise Exception("When using PCA+UMAP two components seperated by a comma must be provided!")
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+149 |     exp_id = random_string(6)
+150 |     store_config(config,exp_id)    
+    |
+
+Found 2 errors.

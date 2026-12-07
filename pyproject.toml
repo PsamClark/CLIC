@@ -36,9 +36,9 @@ maintainers = [
   {name = "Sam Clark", email = "sam.clark@diamond.ac.uk"},
 ]
 description = "Common Line Implied Clustering"
-#readme = "README.rst"
-#license = "MIT"
-#license-files = ["LICEN[CS]E.*"]
+readme = "README.md"
+license = "MIT"
+license-files = ["LICEN[CS]E.*"]
 keywords = ["Heterogeneious-particle-sorting", "clustering","dimension-reduction"]
 classifiers = [
   "Programming Language :: Python"
@@ -55,11 +55,12 @@ clic-log-scores = "clic.log:collate_scores"
 clic-log-configs = "clic.log:collate_configs"
 
 
-[tool.setuptools]
+[tool.setuptools.packages.find]
 
-packages = ["clic"]
+include = ["clic*"]
 
 [project.optional-dependencies]
-test = ["pytest"]
+gpu = ["torch","torchvision"]
+test = ["pytest", "pytest-cov","ruff","mypy"]
 
 

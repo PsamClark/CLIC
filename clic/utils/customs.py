@@ -1,13 +1,13 @@
 import os
 import stat
-from glob import glob
 from gettext import gettext as _
-from click import Parameter, Path, Context
+from glob import glob
+
+from click import Context, Parameter, Path
 from click.utils import format_filename
 
 
 class WildCardType(Path):
-
     def convert(
         self,
         value: str | os.PathLike[str],
@@ -25,10 +25,10 @@ class WildCardType(Path):
             try:
                 st = os.stat(rv)
             except OSError:
-                if len(glob(rv))>0:
+                if len(glob(rv)) > 0:
                     self.type = None
                     return self.coerce_path_result(rv)
-                
+
                 if not self.exists:
                     return self.coerce_path_result(rv)
                 self.fail(

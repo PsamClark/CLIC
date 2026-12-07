@@ -20,12 +20,11 @@ Dependencies:
 """
 
 import argparse
-from typing import List, Tuple
 
 import gemmi
 
 
-def from_z(z_row: List[str], z_cut: float) -> int:
+def from_z(z_row: list[str], z_cut: float) -> int:
     """
     Determines the iteration index at which the Z-cut threshold separates classes.
 
@@ -44,7 +43,7 @@ def from_z(z_row: List[str], z_cut: float) -> int:
     return len(z_row)
 
 
-def cut(star_file: str, z_cut: float) -> Tuple[List[int], List[str], List[str]]:
+def cut(star_file: str, z_cut: float) -> tuple[list[int], list[str], list[str]]:
     """
     Parses the STAR file and extracts particle classifications based on Z-cut.
 
@@ -59,34 +58,28 @@ def cut(star_file: str, z_cut: float) -> Tuple[List[int], List[str], List[str]]:
             - vals: Raw classification values from the selected iteration.
     """
     dendro_star = gemmi.cif.read_file(star_file)
-    block = dendro_star.find_block('particles')
+    block = dendro_star.find_block("particles")
     for x in block:
         table = x.loop
     tags = table.tags
     table = block.find(tags)
     z_row = list(table[0])[2:]
     it = from_z(z_row, z_cut)
-    im_names = [x for x in block.find_values('_path')][1:]
-    vals = list(block.find_values(f'_it{it}'))[1:]
+    im_names = [x for x in block.find_values("_path")][1:]
+    vals = list(block.find_values(f"_it{it}"))[1:]
     classes = [int(x) for x in vals]
 
     return classes, im_names, vals
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
-        "-i", "--input",
-        help="STAR file from CLIC",
-        required=True,
-        type=str
+        "-i", "--input", help="STAR file from CLIC", required=True, type=str
     )
     parser.add_argument(
-        "-c", "--cut",
-        help="Level to cut at",
-        required=True,
-        type=float
+        "-c", "--cut", help="Level to cut at", required=True, type=float
     )
 
     args = parser.parse_args()

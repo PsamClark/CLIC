@@ -1,4 +1,3 @@
-#!/usr/bin/env python
 """
 Experiment Configuration and Evaluation Collation.
 
@@ -24,49 +23,51 @@ Dependencies:
     - h5py
     - metrics.score_clustering
 """
-from typing import Any, Dict, List, Tuple, Optional
+
+import json
 import random
 import string
 from glob import glob
 from pathlib import Path, PurePath
-import json
-import pandas as pd
-import numpy as np
+from typing import Any
+
 import matplotlib.pyplot as plt
-import h5py
+import pandas as pd
+from pydantic import BaseModel, Field, PositiveFloat, PositiveInt, ValidationError
+
 from .analysis.metrics import score_clustering
 
-from pydantic import (
-    BaseModel,
-    Field,
-    PositiveFloat,
-    PositiveInt,
-    ValidationError
-)
 
 class Config(BaseModel):
-
-    dataset: PurePath = Field('',description="data_path")
-    num: PositiveInt = Field(1000, description = "dataset size")
-    batch_size: Optional[int] = Field(None,description="Batch size")
-    downscale: PositiveFloat = Field(1,description="downscaling")
-    tightmask: Optional[Any] = Field(None, description= "apply tightmask")
-    filter_method: str = Field("butter",description="bandpass filter method")
-    lowpass: Optional[int] = Field(None,description="lowpass filter value in angstrom")
-    highpass: Optional[int] = Field(None,description="highpass filter value in angstrom ")
-    pixel_size: PositiveFloat = Field(1, description= "pixel size")
+    dataset: PurePath = Field("", description="data_path")
+    num: PositiveInt = Field(1000, description="dataset size")
+    batch_size: int | None = Field(None, description="Batch size")
+    downscale: PositiveFloat = Field(1, description="downscaling")
+    tightmask: Any | None = Field(None, description="apply tightmask")
+    filter_method: str = Field("butter", description="bandpass filter method")
+    lowpass: int | None = Field(None, description="lowpass filter value in angstrom")
+    highpass: int | None = Field(None, description="highpass filter value in angstrom ")
+    pixel_size: PositiveFloat = Field(1, description="pixel size")
     apply_ctf_correction: bool = Field(False, description="perform ctf correction")
-    centre_particles: bool = Field(False, description="centre particles based on Class2D")
-    snr: Optional[float] = Field(None, description="snr ratio to add noise to the image")
-    model: str = Field("UMAP",description="Model type")
-    cluster_method: str = Field("hdbscan",description="method of clustering when unknown clusters")
+    centre_particles: bool = Field(
+        False, description="centre particles based on Class2D"
+    )
+    snr: float | None = Field(None, description="snr ratio to add noise to the image")
+    model: str = Field("UMAP", description="Model type")
+    cluster_method: str = Field(
+        "hdbscan", description="method of clustering when unknown clusters"
+    )
 
-    lines: PositiveInt = Field(120,description="number of sinogram lines")
-    comps: List[PositiveInt] = Field([3,2], description="number of dimensions to reduce to")
-    nearest_neighbours: PositiveInt = Field(15, description="nearest neighbours (for UMAP and LLE)")
+    lines: PositiveInt = Field(120, description="number of sinogram lines")
+    comps: list[PositiveInt] = Field(
+        [3, 2], description="number of dimensions to reduce to"
+    )
+    nearest_neighbours: PositiveInt = Field(
+        15, description="nearest neighbours (for UMAP and LLE)"
+    )
     min_distance: PositiveFloat = Field(0.15, description="minimum distance (for UMAP)")
 
-    clusters: Optional[PositiveInt] = Field(2,description="number of clusters")
+    clusters: PositiveInt | None = Field(2, description="number of clusters")
     gpu: bool = Field(False, description="use GPUs")
     save_model: bool = Field(False, description="save model")
 
@@ -81,7 +82,9 @@ def random_string(length: int) -> str:
     Returns:
         A random string containing letters and digits.
     """
-    return ''.join(random.choice(string.ascii_letters + string.digits) for _ in range(length))
+    return "".join(
+        random.choice(string.ascii_letters + string.digits) for _ in range(length)
+    )
 
 
 def store_config(config: Any, exp_id: str) -> None:
@@ -96,17 +99,16 @@ def store_config(config: Any, exp_id: str) -> None:
         None
     """
     config_dict = config.model_dump()
-    for key,val in config_dict.items():
-
+    for key, val in config_dict.items():
         if isinstance(val, PurePath):
             config_dict[key] = str(val)
 
-        if isinstance(val,list):
-            config_dict[key] = ','.join([str(i) for i in val])
-    
+        if isinstance(val, list):
+            config_dict[key] = ",".join([str(i) for i in val])
+
     Path("Configs").mkdir(exist_ok=True)
 
-    with open(f"Configs/{exp_id}.json","w") as confile:
+    with open(f"Configs/{exp_id}.json", "w") as confile:
         json.dump(config_dict, confile, indent=4)
 
 
@@ -114,23 +116,21 @@ def load_config(fpath):
 
     try:
         with open(fpath, "r") as conffile:
-
             conf = json.load(conffile)
-            if isinstance(conf["comps"],int):
-                conf["comps"] =str(conf["comps"])
-            if isinstance(conf["comps"],str) or isinstance(conf["comps"],int):
-                conf["comps"] = [int(i) for i in conf["comps"].split(',')]
-            config = Config(**conf) 
+            if isinstance(conf["comps"], int):
+                conf["comps"] = str(conf["comps"])
+            if isinstance(conf["comps"], (int, str)):
+                conf["comps"] = [int(i) for i in conf["comps"].split(",")]
+            config = Config(**conf)
 
-
-        if  len(str(config.dataset)) ==0:
+        if len(str(config.dataset)) == 0:
             raise ValueError("dataset path not provided!")
 
         return config
-    
+
     except ValidationError as e:
         raise ImportError(f"config_file is invalid: {e}")
-    
+
 
 def store_images(all_ims: Any, all_sinos: Any, all_ids: Any, exp_id: str) -> None:
     """
@@ -162,10 +162,9 @@ def collate_scores() -> None:
         None
     """
     experiments = glob("Configs/*.json")
-    out_list: List[List[Any]] = []
+    out_list: list[list[Any]] = []
 
     for exp_conf in experiments:
-        
         exp_id = Path(exp_conf).stem
 
         config = load_config(exp_conf)
@@ -183,6 +182,7 @@ def collate_scores() -> None:
     cwd = Path.cwd()
     out_df.to_csv(f"{cwd.name}_cs.csv", index=False)
 
+
 def collate_configs() -> None:
     """
     Aggregate clustering scores and configuration features across experiments.
@@ -191,10 +191,9 @@ def collate_configs() -> None:
         None
     """
     experiments = glob("Configs/*.json")
-    out_list: List[List[Any]] = []
+    out_list: list[list[Any]] = []
 
     for exp_conf in experiments:
-        
         exp_id = Path(exp_conf).stem
 
         config = load_config(exp_conf)
@@ -211,9 +210,10 @@ def collate_configs() -> None:
     cwd = Path.cwd()
     out_df.to_csv(f"{cwd.name}_config_log.csv", index=False)
 
-def pop_features(config: Dict[str, Any], score: float,
-                 out_list: List[List[Any]], exp_id: str
-                 ) -> Tuple[List[str], List[List[Any]]]:
+
+def pop_features(
+    config: dict[str, Any], score: float, out_list: list[list[Any]], exp_id: str
+) -> tuple[list[str], list[list[Any]]]:
     """
     Populate feature list with config values and clustering score.
 
@@ -237,4 +237,3 @@ def pop_features(config: Dict[str, Any], score: float,
     out_list.append(values)
 
     return features, out_list
-
