@@ -1,83 +1,85 @@
-CLIC - Common Line Implied Clustering
-Donovan Webb, Sam Clark & Yuriy Chaban
+# CLIC — Common Line Implied Clustering
 
- CLIC is a pipeline for clustering and classifying particle projections from heterogeneous mixtures of macromolecular complexes.
+**Authors:** Donovan Webb, Sam Clark, and Yuriy Chaban
 
-Inputs: Extracted particles.
-Outputs: Homogeneous clusters of particles. Can also
-inspect dendrograms from each batch to see progressive grouping of
-particles. If using Relion output star file can be used to perform 3D
-reconstruction.
+CLIC is a pipeline for clustering and classifying particle projections from heterogeneous mixtures of macromolecular complexes.
 
-Accepted inputs are a directory of individual particles in mrc format,
-a particle stack in .mrcs format or a Relion star file of extracted
-particles.
+## Overview
 
-Pipeline of CLIC:
-- Particle input.
-- Sinograms made from particles.
-- Each line of each sinogram is used as independent input to dimensional
-  reduction.
-- Dimensionally reduced lines are scored on 'closeness'.
-- Similar lines heirarchically clustered leading to particles being
-  clustered.
-- Dendrogram cut to produce clusters.
+CLIC accepts extracted particles and produces homogeneous particle clusters. It can also inspect dendrograms from each batch to observe progressive grouping. When processing RELION output STAR files, the resulting STAR file can be used for 3D reconstruction.
 
+### Accepted inputs
 
-Running the job:
+- A directory of individual particles in MRC format
+- A particle stack in MRCs format
+- A RELION STAR file containing extracted particles
 
-usage: main.py -i DATA_SET [-n NUM] [-b BATCH_SIZE] [-d DOWN_SCALE]
-       [-c NUM_COMPS] [-m MODEL] [-l NLINES] [-g] [-k NUM_CLUSTERS] [-r SNR]
+### Pipeline
 
- -h, --help            show this help message and exit
+1. Input particles.
+2. Generate sinograms from the particles.
+3. Use each line of each sinogram as independent input to dimensionality reduction.
+4. Score dimensionally reduced lines by closeness.
+5. Hierarchically cluster similar lines.
+6. Cut the resulting dendrograms to produce particle clusters.
 
- -i DATA_SET, --data_set DATA_SET
-                       Dataset to be considered for clustering. Input
-                       path to mrcs stack, to individual mrc
-                       particles, or to particle starfile with
-                       "/PATH/TO/PARTS/*.mrc" (Notes: 1. Don't forget
-                       "", 2. if star file: run from relion home dir
-                       3. expects *.mrc or path/to/file.mrcs or
-                       path/to/file.star only.
+## Installation
 
- -n NUM, --num NUM     Number of projections to consider total. Defaults to 1000
+CLIC requires Python 3.10 or newer.
 
- -b BATCH_SIZE, --batch_size BATCH_SIZE
-                       Batchsize - runs overlapping batches of
-                       provided size. This speeds up process and
-                       requires less memory. Recommended batch size is
-                       750 < b < 2000
+```bash
+python -m pip install -e .
+```
 
- -d DOWN_SCALE, --down_scale DOWN_SCALE
-                       Downscaling of image prior to making sinograms
+## Usage
 
- -c NUM_COMPS, --num_comps NUM_COMPS
-                       Number of components of dimensional reduction
-                       technique. This requires some experimentation
+Run CLIC with:
 
- -m MODEL, --model MODEL
-                       Dimensional reduction technique. options are:
-                       PCA, UMAP, TSNE, LLE, ISOMAP, MDS,
-                       TRIMAP. Recommended: UMAP and PCA.
+```bash
+clic-run --dataset DATA_SET [OPTIONS]
+```
 
- -l NLINES, --nlines NLINES
-                       Number of lines in one sinogram (shouldn't need
-                       to change recommended=120)
+To run the module directly:
 
- -g, --gpu             Run on gpu with CUDA
+```bash
+python -m clic.main --dataset DATA_SET [OPTIONS]
+```
 
- -k NUM_CLUSTERS, --num_clusters NUM_CLUSTERS
-                       Number of clusters
+### Command-line options
 
- -r SNR, --snr SNR
-		       For testing: Signal to noise ratio to be
-		       applied to projection before making sinograms
+| Option | Description |
+|---|---|
+| `-h`, `--help` | Show help and exit. |
+| `-i`, `--dataset DATA_SET` | Input MRCs stack, directory of individual MRC particles, or particle STAR file. |
+| `-n`, `--num NUM` | Total number of projections to consider. Default: `1000`. |
+| `-b`, `--batch_size BATCH_SIZE` | Overlapping batch size. Recommended: between 750 and 2000. |
+| `-d`, `--downscale DOWN_SCALE` | Downscale the images before generating sinograms. |
+| `-hp`, `--highpass HIGH_PASS` | High-pass filter resolution in angstroms. |
+| `-lp`, `--lowpass LOW_PASS` | Low-pass filter resolution in angstroms. |
+| `-ps`, `--pixel_size PIXEL_SIZE` | Pixel size in angstroms. Default: `1`. |
+| `-tm`, `--tightmask` | Apply a tight mask before filtering. |
+| `-cp`, `--centre-particles` | Centre particles if deviations exist in a STAR file. |
+| `-ctf`, `--apply-ctf-correction` | Apply CTF correction when CTF data is available. |
+| `-fm`, `--filter_method FILTER_METHOD` | Image-filtering method. Default: `butter`. |
+| `-c`, `--comps NUM_COMPS` | Number of dimensionality-reduction components. |
+| `-nn`, `--nearest-neighbours NUM` | Number of nearest neighbours for UMAP and LLE. Default: `15`. |
+| `-md`, `--min-distance DISTANCE` | Minimum distance for UMAP. Default: `0.15`. |
+| `-m`, `--model MODEL` | Dimensionality-reduction technique. For example: `PCA`, `UMAP`, `TSNE`, `LLE`, `ISOMAP`, `MDS`, or `TRIMAP`. |
+| `-cm`, `--cluster-method METHOD` | Cluster method when the number of clusters is unknown. Default: `hdbscan`. |
+| `-s`, `--save_model` | Save the trained model. |
+| `-l`, `--lines NLINES` | Number of sinogram lines. Default: `120`. |
+| `-g`, `--gpu` | Run on CUDA-enabled GPU. |
+| `-k`, `--clusters NUM_CLUSTERS` | Number of clusters to produce. |
+| `-r`, `--snr SNR` | Signal-to-noise ratio applied to projections for testing. |
 
+## Example
 
-example:
+```bash
+clic-run --dataset "/Path/To/PARTICLES/*.mrc" --num 10000 --batch_size 1000 --model UMAP --comps 10 --gpu --clusters 6
+```
 
-$ main.py -i "/Path/To/PARTICLES/*.mrc" -n 10000 -b 1000 -m UMAP -c 10 -g -k 6
+This example runs CLIC on 10,000 particles in overlapping batches of 1,000 particles. Dimensionality reduction is performed with UMAP using 10 components, and the dendrogram is cut to produce six clusters.
 
-Will run CLIC on 10,000 particles in overlapping batches of 1000
-particles each. Dimensional reduction performed by UMAP with 10
-components and final dendrogram 'cut' to produce 6 clusters.
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
