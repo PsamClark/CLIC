@@ -39,7 +39,7 @@ description = "Common Line Implied Clustering"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICEN[CS]E.*"]
-keywords = ["Heterogeneious-particle-sorting", "clustering","dimension-reduction"]
+keywords = ["Heterogeneous-particle-sorting", "clustering","dimension-reduction"]
 classifiers = [
   "Programming Language :: Python"
 ]
@@ -64,3 +64,10 @@ gpu = ["torch","torchvision"]
 test = ["pytest", "pytest-cov","ruff","mypy"]
 
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.coverage.run]
+branch = true
+source = ["clic"]
