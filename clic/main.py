@@ -177,7 +177,7 @@ def run(
     config = Config(**local_args)
 
     if config.model == "PCA+UMAP" and len(config.comps) == 1:
-        raise Exception(
+        raise IOError(
             "When using PCA+UMAP two components seperated by a comma must be provided!"
         )
     exp_id = random_string(6)

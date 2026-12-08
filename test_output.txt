@@ -4,27 +4,35 @@ cachedir: .pytest_cache
 rootdir: /dls/ebic/data/staff-scratch/samclark/sams-software/CLIC
 configfile: pyproject.toml
 plugins: anyio-4.9.0, cov-7.1.0
-collecting ... collected 15 items
+collecting ... collected 19 items
 
-tests/test_main.py::test_batching_without_batch_size PASSED              [  6%]
-tests/test_main.py::test_batching_larger_than_dataset PASSED             [ 13%]
-tests/test_main.py::test_batching_default_size_is_repeated PASSED        [ 20%]
-tests/test_main.py::test_batching_empty_dataset PASSED                   [ 26%]
-tests/test_main.py::test_batching_rejects_invalid_batch_size[1-0] PASSED [ 33%]
-tests/test_main.py::test_batching_rejects_invalid_batch_size[1--1] PASSED [ 40%]
-tests/test_main.py::test_batching_rejects_invalid_batch_size[100-0] PASSED [ 46%]
-tests/test_main.py::test_batching_rejects_invalid_batch_size[100--10] PASSED [ 53%]
-tests/test_main.py::test_batching_returns_unique_indices_within_bounds[10-5] PASSED [ 60%]
-tests/test_main.py::test_batching_returns_unique_indices_within_bounds[20-4] PASSED [ 66%]
-tests/test_main.py::test_batching_returns_unique_indices_within_bounds[101-40] PASSED [ 73%]
-tests/test_main.py::test_batching_returns_unique_indices_within_bounds[100-64] PASSED [ 80%]
-tests/test_main.py::test_batching_uses_random_remainder_for_partial_final_batch PASSED [ 86%]
-tests/test_main.py::test_batching_is_reproducible_with_the_same_rng_seed PASSED [ 93%]
-tests/test_main.py::test_batching_produces_different_batches_for_different_rng_seeds PASSED [100%]
+tests/test_main.py::test_batching_without_batch_size PASSED              [  5%]
+tests/test_main.py::test_batching_larger_than_dataset PASSED             [ 10%]
+tests/test_main.py::test_batching_default_size_is_repeated PASSED        [ 15%]
+tests/test_main.py::test_batching_empty_dataset PASSED                   [ 21%]
+tests/test_main.py::test_batching_rejects_invalid_batch_size[1-0] PASSED [ 26%]
+tests/test_main.py::test_batching_rejects_invalid_batch_size[1--1] PASSED [ 31%]
+tests/test_main.py::test_batching_rejects_invalid_batch_size[100-0] PASSED [ 36%]
+tests/test_main.py::test_batching_rejects_invalid_batch_size[100--10] PASSED [ 42%]
+tests/test_main.py::test_batching_returns_unique_indices_within_bounds[10-5] PASSED [ 47%]
+tests/test_main.py::test_batching_returns_unique_indices_within_bounds[20-4] PASSED [ 52%]
+tests/test_main.py::test_batching_returns_unique_indices_within_bounds[101-40] PASSED [ 57%]
+tests/test_main.py::test_batching_returns_unique_indices_within_bounds[100-64] PASSED [ 63%]
+tests/test_main.py::test_batching_uses_random_remainder_for_partial_final_batch PASSED [ 68%]
+tests/test_main.py::test_batching_is_reproducible_with_the_same_rng_seed PASSED [ 73%]
+tests/test_main.py::test_batching_produces_different_batches_for_different_rng_seeds PASSED [ 78%]
+tests/test_main.py::test_run_rejects_pca_umap_with_one_component PASSED  [ 84%]
+tests/test_main.py::test_run_processes_each_batch_and_writes_outputs PASSED [ 89%]
+tests/test_main.py::test_run_uses_fitmodel_when_components_are_configured PASSED [ 94%]
+tests/test_main.py::test_run_uses_save_model_outputs PASSED              [100%]
 
 =============================== warnings summary ===============================
 ../../../../../../../home/iib14472/.conda/envs/CLIC/lib/python3.13/site-packages/trimap-1.1.4-py3.13.egg/trimap/__init__.py:3
   /home/iib14472/.conda/envs/CLIC/lib/python3.13/site-packages/trimap-1.1.4-py3.13.egg/trimap/__init__.py:3: DeprecationWarning: pkg_resources is deprecated as an API. See https://setuptools.pypa.io/en/latest/pkg_resources.html
 
+tests/test_main.py::test_run_uses_save_model_outputs
+  /home/iib14472/.conda/envs/CLIC/lib/python3.13/site-packages/sklearn/decomposition/_pca.py:648: RuntimeWarning: invalid value encountered in divide
+    explained_variance_ratio_ = explained_variance_ / total_var
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 15 passed, 1 warning in 14.81s ========================
+======================= 19 passed, 2 warnings in 13.01s ========================

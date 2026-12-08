@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from pathlib import PurePath
+from pathlib import Path, PurePath
 from unittest.mock import patch
 
 from numpy.testing import assert_array_equal
@@ -98,9 +98,11 @@ def test_batching_produces_different_batches_for_different_rng_seeds():
 
 def test_run_rejects_pca_umap_with_one_component(tmp_path):
     with patch("clic.main.store_config"):
-        with pytest.raises(Exception, match="PCA\\+UMAP"):
-            run(
-                dataset=Dataset(),
+        with pytest.raises(
+            IOError, 
+            match="When using PCA\\+UMAP two components seperated by a comma must be provided!"):
+            run.callback(
+                dataset=Path(),
                 num=10,
                 comps="3",
                 model="PCA+UMAP",
@@ -121,7 +123,7 @@ def test_run_processes_each_batch_and_writes_outputs(tmp_path, monkeypatch):
         patch("clic.main.get_part_locs", return_value=((np.empty((4, 2)), np.array([10, 11, 12, 13])), {}, 4)),
         patch("clic.main.batching", return_value=batches) as mock_batching,
         patch("clic.main.sinogram_main", side_effect=lambda config, part_locs, batch, optics, rng: (
-            np.arange(len(batch) * 3).reshape(len(batch), 3),
+            np.arange(len(batch) * 3).reshape(1,len(batch), 3),
             np.zeros((len(batch), 2, 2)),
             len(batch),
             [100 + i for i in batch],
@@ -131,11 +133,11 @@ def test_run_processes_each_batch_and_writes_outputs(tmp_path, monkeypatch):
         patch("clic.main.make_slice", side_effect=lambda classes, batch, shape: np.zeros((shape[1], shape[2]))) as mock_make_slice,
         patch("clic.main.make_line", return_value=[0, 1, 0, 1]),
     ):
-        run(
-            dataset=Dataset(),
+        run.callback(
+            dataset=Path(),
             num=4,
-            comps=None,
-            model="UMAP",
+            comps="2",
+            model="PCA",
             clusters=2,
             batch_size=2,
             rng=np.random.RandomState(42),
@@ -183,8 +185,8 @@ def test_run_uses_fitmodel_when_components_are_configured(tmp_path, monkeypatch)
         patch("clic.main.make_slice", return_value=np.zeros((3, 2))),
         patch("clic.main.make_line", return_value=[0, 0, 1]),
     ):
-        run(
-            dataset=Dataset(),
+        run.callback(
+            dataset=Path(),
             num=3,
             comps="2",
             model="UMAP",
@@ -210,7 +212,7 @@ def test_run_uses_save_model_outputs(tmp_path, monkeypatch):
         patch("clic.main.get_part_locs", return_value=((np.empty((2, 2)), np.array([1, 2])), {}, 2)),
         patch("clic.main.batching", return_value=[np.array([0, 1])]),
         patch("clic.main.sinogram_main", return_value=(
-            np.ones((2, 4)),
+            np.ones((2, 2, 4)),
             np.zeros((2, 2, 2)),
             2,
             [1, 2],
@@ -220,11 +222,11 @@ def test_run_uses_save_model_outputs(tmp_path, monkeypatch):
         patch("clic.main.make_slice", return_value=np.zeros((2, 2))),
         patch("clic.main.make_line", return_value=[0, 1]),
     ):
-        run(
-            dataset=Dataset(),
+        run.callback(
+            dataset=Path(),
             num=2,
-            comps=None,
-            model="UMAP",
+            comps="3",
+            model="PCA",
             clusters=2,
             save_model=True,
             rng=np.random.RandomState(42),
