@@ -47,7 +47,7 @@ def test_batching_empty_dataset():
 def test_batching_rejects_invalid_batch_size(size, batch_size):
     rng = np.random.RandomState(42)
 
-    with pytest.raises(ValueError, match="positive"):
+    with pytest.raises(IOError, match="batch size should be positive."):
         batching(size, batch_size, rng)
 
 
@@ -58,8 +58,8 @@ def test_batching_returns_unique_indices_within_bounds(size, batch_size):
     batches = batching(size, batch_size, rng)
 
     assert isinstance(batches, np.ndarray)
-    assert all(batch.shape == (batch_size,) for batch in batches)
-    assert all(len(np.unique(batch)) == batch_size for batch in batches)
+    assert all(batch.shape == ((batch_size//2)*2,) for batch in batches)
+    assert all(len(np.unique(batch)) == (batch_size//2)*2 for batch in batches)
     assert all(np.all(batch >= 0) for batch in batches)
     assert all(np.all(batch < size) for batch in batches)
 

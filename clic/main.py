@@ -289,12 +289,19 @@ def batching(size, b_size, rng):
         list: List of numpy arrays or ranges, each representing a batch of indices.
     """
     all_n = np.arange(size)
+
+     
     if b_size is None:
-        return [all_n]
+        return [all_n]     
+    elif b_size <= 0:
+        raise IOError("batch size should be positive.")
     elif b_size >= size:
         print("batchsize given larger than or equal to sample size.")
         print("defaulting to no batching.")
         return [all_n]
+
+    if b_size%2!=0:
+        print(f"rounding batch size to nearest even value of {(b_size//2)*2}")
 
     size_half = int(np.floor(b_size / 2))
     batch_dist = np.array(
@@ -323,4 +330,5 @@ def batching(size, b_size, rng):
                 batch_endfill[: (size_half * 2 - max_n_arg)].astype(int),
             )
         )
+    print([batch.shape for batch in batch_dist])
     return batch_dist
