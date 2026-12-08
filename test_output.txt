@@ -1,0 +1,40 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.3, pytest-8.4.2, pluggy-1.6.0 -- /home/iib14472/.conda/envs/CLIC/bin/python3.13
+cachedir: .pytest_cache
+rootdir: /dls/ebic/data/staff-scratch/samclark/sams-software/CLIC
+configfile: pyproject.toml
+plugins: anyio-4.9.0
+collecting ... collected 30 items
+
+tests/test_log.py::test_random_string_length_and_charset[0] PASSED       [  3%]
+tests/test_log.py::test_random_string_length_and_charset[1] PASSED       [  6%]
+tests/test_log.py::test_random_string_length_and_charset[8] PASSED       [ 10%]
+tests/test_log.py::test_random_string_length_and_charset[32] PASSED      [ 13%]
+tests/test_log.py::test_random_string_negative_length_returns_empty PASSED [ 16%]
+tests/test_log.py::test_random_string_generates_different_values PASSED  [ 20%]
+tests/test_log.py::test_config_defaults PASSED                           [ 23%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs0] PASSED [ 26%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs1] PASSED [ 30%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs2] PASSED [ 33%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs3] PASSED [ 36%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs4] PASSED [ 40%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs5] PASSED [ 43%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs6] PASSED [ 46%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs7] PASSED [ 50%]
+tests/test_log.py::test_config_rejects_nonpositive_fields[kwargs8] PASSED [ 53%]
+tests/test_log.py::test_store_config_creates_json_and_serializes_fields PASSED [ 56%]
+tests/test_log.py::test_store_config_overwrites_existing_file PASSED     [ 60%]
+tests/test_log.py::test_load_config_roundtrip PASSED                     [ 63%]
+tests/test_log.py::test_load_config_comps_formats[3,2-expected0] PASSED  [ 66%]
+tests/test_log.py::test_load_config_comps_formats[3-expected1] PASSED    [ 70%]
+tests/test_log.py::test_load_config_comps_formats[comps2-expected2] PASSED [ 73%]
+tests/test_log.py::test_load_config_rejects_empty_dataset PASSED         [ 76%]
+tests/test_log.py::test_load_config_wraps_pydantic_validation_error PASSED [ 80%]
+tests/test_log.py::test_load_config_missing_file PASSED                  [ 83%]
+tests/test_log.py::test_pop_features PASSED                              [ 86%]
+tests/test_log.py::test_pop_features_appends_without_replacing_rows PASSED [ 90%]
+tests/test_log.py::test_store_images_saves_previews PASSED               [ 93%]
+tests/test_log.py::test_collate_configs_writes_csv PASSED                [ 96%]
+tests/test_log.py::test_collate_scores_skips_missing_scores PASSED       [100%]
+
+============================== 30 passed in 3.41s ==============================

@@ -216,7 +216,7 @@ def run(
         if config.save_model:
             np.save(f"{batch_dir}/cents.npy", all_sinos)
         if b == 0:
-            store_images(all_ims, all_sinos, name_ids, exp_dir)
+            store_images(all_ims, all_sinos, exp_dir)
         if isinstance(name_ids, pd.DataFrame):
             if len(all_name_ids) == 0:
                 all_name_ids = name_ids

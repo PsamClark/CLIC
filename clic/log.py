@@ -25,6 +25,7 @@ Dependencies:
 """
 
 import json
+import warnings
 import random
 import string
 from glob import glob
@@ -87,7 +88,7 @@ def random_string(length: int) -> str:
     )
 
 
-def store_config(config: Any, exp_id: str) -> None:
+def store_config(config: Any, exp_id: str,config_path = "Configs") -> None:
     """
     Store experiment configuration to a JSON file.
 
@@ -106,9 +107,10 @@ def store_config(config: Any, exp_id: str) -> None:
         if isinstance(val, list):
             config_dict[key] = ",".join([str(i) for i in val])
 
-    Path("Configs").mkdir(exist_ok=True)
+    config_dir = Path(config_path)
+    config_dir.mkdir(exist_ok=True)
 
-    with open(f"Configs/{exp_id}.json", "w") as confile:
+    with open(config_dir.joinpath(f"{exp_id}.json"), "w") as confile:
         json.dump(config_dict, confile, indent=4)
 
 
@@ -117,14 +119,15 @@ def load_config(fpath):
     try:
         with open(fpath, "r") as conffile:
             conf = json.load(conffile)
+
+            if len(conf["dataset"]) == 0:
+                raise ValueError("dataset path not provided!")
+
             if isinstance(conf["comps"], int):
                 conf["comps"] = str(conf["comps"])
             if isinstance(conf["comps"], (int, str)):
                 conf["comps"] = [int(i) for i in conf["comps"].split(",")]
             config = Config(**conf)
-
-        if len(str(config.dataset)) == 0:
-            raise ValueError("dataset path not provided!")
 
         return config
 
@@ -132,9 +135,9 @@ def load_config(fpath):
         raise ImportError(f"config_file is invalid: {e}")
 
 
-def store_images(all_ims: Any, all_sinos: Any, all_ids: Any, exp_id: str) -> None:
+def store_images(all_ims: Any, all_sinos: Any, exp_id: str) -> None:
     """
-    Store image, sinogram, and ID data in an HDF5 file.
+    Store image, sinogram, and ID data in a PNG.
 
     Args:
         all_ims: Array of images.
@@ -154,14 +157,15 @@ def store_images(all_ims: Any, all_sinos: Any, all_ids: Any, exp_id: str) -> Non
     plt.close()
 
 
-def collate_scores() -> None:
+def collate_scores(config_path = "Configs") -> None:
     """
     Aggregate clustering scores and configuration features across experiments.
 
     Returns:
         None
     """
-    experiments = glob("Configs/*.json")
+    experiments = Path(config_path).glob("*.json")
+
     out_list: list[list[Any]] = []
 
     for exp_conf in experiments:
@@ -174,6 +178,8 @@ def collate_scores() -> None:
             print("no score")
             continue
         features, out_list = pop_features(config, score, out_list, exp_id)
+    if "features" not in locals():
+        raise ArithmeticError("no scores calculated")
 
     features.append("accuracy")
     features.insert(0, "exp_id")
@@ -183,31 +189,43 @@ def collate_scores() -> None:
     out_df.to_csv(f"{cwd.name}_cs.csv", index=False)
 
 
-def collate_configs() -> None:
+def collate_configs(config_path = "Configs") -> None:
     """
     Aggregate clustering scores and configuration features across experiments.
 
     Returns:
         None
     """
-    experiments = glob("Configs/*.json")
-    out_list: list[list[Any]] = []
+    config_dir = Path(config_path)
 
+    if not config_dir.is_dir():
+
+        raise FileNotFoundError("Directory does not exist")
+    experiments = Path(config_path).glob("*.json")
+    out_list: list[list[Any]] = []
+    print()
     for exp_conf in experiments:
+        print(exp_conf)
+        if not exp_conf.is_file():
+            print("hello")
+            warnings.warn(f"{str(exp_conf)} not found.", UserWarning)
+            continue
         exp_id = Path(exp_conf).stem
 
         config = load_config(exp_conf)
-
+        print(config)
         conf_dict = config.model_dump()
         features = list(conf_dict.keys())
         values = list(conf_dict.values())
         values.insert(0, exp_id)
         features.insert(0, "exp_id")
         out_list.append(values)
-
+    if "features" not in locals():
+        raise FileNotFoundError("No configuration files found.")    
     out_df = pd.DataFrame(data=out_list, columns=features)
 
     cwd = Path.cwd()
+    print(cwd)
     out_df.to_csv(f"{cwd.name}_config_log.csv", index=False)
 
 
