@@ -81,7 +81,6 @@ python -m clic.main --dataset DATA_SET [OPTIONS]
 | `-l`, `--lines NLINES` | Number of sinogram lines. Default: `120`. |
 | `-g`, `--gpu` | Run on CUDA-enabled GPU. |
 | `-k`, `--clusters NUM_CLUSTERS` | Number of clusters to produce. |
-| `-r`, `--snr SNR` | Signal-to-noise ratio applied to projections for testing. |
 
 ## Example
 

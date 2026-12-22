@@ -129,13 +129,7 @@ if not sys.warnoptions:
 @click.option("-l", "--lines", help="Number of sinogram lines", default=120, type=int)
 @click.option("-g", "--gpu", help="Run on GPU", is_flag=True)
 @click.option("-k", "--clusters", help="Number of clusters", type=int)
-@click.option(
-    "-r",
-    "--snr",
-    help="Signal to noise ratio to be applied to projection",
-    default=None,
-    type=float,
-)
+
 def run(
     dataset,
     num: int,
@@ -157,7 +151,6 @@ def run(
     save_model: bool = False,
     lines: int = 120,
     gpu: bool = True,
-    snr: float | None = None,
     rng=None,
 ) -> None:
     """

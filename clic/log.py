@@ -53,7 +53,6 @@ class Config(BaseModel):
     centre_particles: bool = Field(
         False, description="centre particles based on Class2D"
     )
-    snr: float | None = Field(None, description="snr ratio to add noise to the image")
     model: str = Field("UMAP", description="Model type")
     cluster_method: str = Field(
         "hdbscan", description="method of clustering when unknown clusters"
