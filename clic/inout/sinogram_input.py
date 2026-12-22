@@ -278,6 +278,8 @@ def preprocess_multi(
         images = images[np.newaxis]
 
     if config.apply_ctf_correction:
+        if config.dataset.suffix != ".star":
+            raise IOError("STAR file required for CTF correction.")
         ctf_params = populate_ctf_params(part_locs, optics)
 
     images, _ = filter_image(
@@ -294,6 +296,8 @@ def preprocess_multi(
         images = images * mask
         del mask
     if config.centre_particles:
+        if config.dataset.suffix is not ".star":
+            raise IOError("STAR file required for particle centring.")
         images = recentre_image(images, part_locs, optics)
 
     images = downscale(images, ds_size)
