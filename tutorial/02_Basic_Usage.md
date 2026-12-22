@@ -29,8 +29,8 @@ The resultant datafiles are all stored in a subdirectory in the working  directo
 ```text
 exp_EXPID/
 ├── batch_0
-│   ├── cents.npy
-│   ├── cents_reddim.npy
+│   ├── original_space.npy
+│   ├── reduced_space.npy
 │   ├── disttable.npy
 │   ├── large_merges.npy
 │   ├── particles_CLIC.star
@@ -52,11 +52,11 @@ where EXPID is a random alphanumeric 6 character string used to identify experim
 
 As no batching was performed all of the analysis has been stored in the batch_0 directory. When batching is used several other such numbered subdirectories will be produced, depending on batch and dataset size.
 
-within the `batch_0` subdirectory the files are:
+Within the `batch_0` subdirectory the files are:
 
-- `cents.npy` contains the centroids of the sinogram lines for each of the images before dimensional reduction.
+- `original_space.npy` contains the sinogram lines for each of the images before dimensional reduction.
 
-- `cents_reddim.npy` contains the centroids of the sinogram lines for each of the images after dimensional reduction.
+- `reduced_space.npy` contains the sinogram lines for each of the images after dimensional reduction.
 
 -`disttable.npy` contains the distances between sinogram lines, averaged over images. 
 
@@ -64,4 +64,6 @@ within the `batch_0` subdirectory the files are:
 
 -`particles_CLIC.star` Indicates the clusters to which each particle is assigned with each iteration of the cluster flattening algorithm. 
 
-the models used for the dimnesional reductions can also be saved as a `.mod` file by specifying the `--save-model` flag.
+A configuration file for the experiment named `exp_EXPID.json` is also created in a directory named `Configs`.
+
+the models created from the dimensional reductions can also be saved as a `.mod` file by specifying the `--save-model` flag.
