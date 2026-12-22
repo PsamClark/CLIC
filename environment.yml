@@ -1,0 +1,31 @@
+name: clic
+channels:
+  - conda-forge
+dependencies:
+  - python>=3.10
+  - pip
+  - numpy
+  - matplotlib
+  - pandas
+  - starfile
+  - seaborn
+  - scipy
+  - scikit-learn
+  - scikit-image
+  - opencv
+  - mrcfile
+  - gemmi
+  - h5py
+  - umap-learn
+  - joblib
+  - numba
+  - pydantic
+  - click
+  - pytest
+  - pytest-cov
+  - ruff
+  - mypy
+  - pip:
+      - torch
+      - torchvision
+      - trimap

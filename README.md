@@ -28,6 +28,16 @@ CLIC accepts extracted particles and produces homogeneous particle clusters. It 
 
 CLIC requires Python 3.10 or newer.
 
+To create and activate the Conda environment from the repository root, then install CLIC:
+
+```bash
+conda env create -f environment.yml
+conda activate clic
+python -m pip install -e .
+```
+
+Alternatively, install CLIC into an existing Python environment:
+
 ```bash
 python -m pip install -e .
 ```
