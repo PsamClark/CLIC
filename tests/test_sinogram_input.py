@@ -85,6 +85,7 @@ class SinogramInputTest(unittest.TestCase):
     def test_preprocess_multi_requires_star_for_particle_centring(self):
         config = SimpleNamespace(
             snr=None,
+            apply_ctf_correction=False,
             centre_particles=True,
             dataset=SimpleNamespace(suffix=".mrcs"),
         )
