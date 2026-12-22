@@ -2,6 +2,7 @@
 
 import unittest
 from os.path import dirname, join
+from types import SimpleNamespace
 
 import mrcfile as mf
 import numpy as np
@@ -68,3 +69,41 @@ class SinogramInputTest(unittest.TestCase):
                     f"part_locs is missing required columns: {missing_columns}",
                 ):
                     populate_ctf_params(part_locs, pd.DataFrame())
+
+    def test_preprocess_multi_requires_star_for_ctf_correction(self):
+        config = SimpleNamespace(
+            snr=None,
+            apply_ctf_correction=True,
+            dataset=SimpleNamespace(suffix=".mrcs"),
+        )
+
+        with self.assertRaisesRegex(IOError, "STAR file required"):
+            preprocess_multi(
+                np.zeros((1, 6, 6)), config, 6, pd.DataFrame(), pd.DataFrame()
+            )
+
+    def test_preprocess_multi_requires_star_for_particle_centring(self):
+        config = SimpleNamespace(
+            snr=None,
+            apply_ctf_correction=False,
+            centre_particles=True,
+            dataset=SimpleNamespace(suffix=".mrcs"),
+        )
+
+        with self.assertRaisesRegex(IOError, "STAR file required"):
+            preprocess_multi(
+                np.zeros((1, 6, 6)), config, 6, pd.DataFrame(), pd.DataFrame()
+            )
+
+    def test_preprocess_multi_accepts_equal_star_suffix(self):
+        suffix = "".join([".", "star"])
+        config = SimpleNamespace(
+            snr=None,
+            apply_ctf_correction=True,
+            dataset=SimpleNamespace(suffix=suffix),
+        )
+
+        with self.assertRaisesRegex(ValueError, "rlnDefocusU"):
+            preprocess_multi(
+                np.zeros((1, 6, 6)), config, 6, pd.DataFrame(), pd.DataFrame()
+            )
